@@ -1,39 +1,34 @@
 
 import { StyleSheet } from 'react-native';
 
-// BCE Control 360 Theme - Professional Restaurant Management Colors
 export const colors = {
-  // Light theme
   light: {
-    background: '#F8FAFC',
-    card: '#FFFFFF',
-    text: '#1E293B',
-    textSecondary: '#64748B',
-    primary: '#0F766E', // Teal for restaurant/food industry
+    primary: '#0F766E',
+    primaryLight: '#E0F2F1',
     secondary: '#14B8A6',
-    accent: '#F59E0B', // Amber for highlights
-    highlight: '#FEF3C7',
-    border: '#E2E8F0',
+    accent: '#F59E0B',
     success: '#10B981',
     warning: '#F59E0B',
     error: '#EF4444',
-    suspended: '#DC2626',
+    text: '#1F2937',
+    textSecondary: '#6B7280',
+    background: '#F9FAFB',
+    card: '#FFFFFF',
+    border: '#E5E7EB',
   },
-  // Dark theme
   dark: {
-    background: '#0F172A',
-    card: '#1E293B',
-    text: '#F1F5F9',
-    textSecondary: '#94A3B8',
     primary: '#14B8A6',
-    secondary: '#0F766E',
+    primaryLight: '#134E4A',
+    secondary: '#2DD4BF',
     accent: '#FBBF24',
-    highlight: '#422006',
-    border: '#334155',
-    success: '#10B981',
-    warning: '#F59E0B',
-    error: '#EF4444',
-    suspended: '#DC2626',
+    success: '#34D399',
+    warning: '#FBBF24',
+    error: '#F87171',
+    text: '#F9FAFB',
+    textSecondary: '#9CA3AF',
+    background: '#111827',
+    card: '#1F2937',
+    border: '#374151',
   },
 };
 
@@ -47,43 +42,27 @@ export const spacing = {
 };
 
 export const borderRadius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
-  xl: 24,
+  sm: 4,
+  md: 8,
+  lg: 12,
+  xl: 16,
   full: 9999,
 };
 
 export const typography = {
-  h1: {
-    fontSize: 32,
-    fontWeight: '700' as const,
-    lineHeight: 40,
+  sizes: {
+    xs: 12,
+    sm: 14,
+    md: 16,
+    lg: 18,
+    xl: 20,
+    xxl: 24,
   },
-  h2: {
-    fontSize: 24,
-    fontWeight: '600' as const,
-    lineHeight: 32,
-  },
-  h3: {
-    fontSize: 20,
-    fontWeight: '600' as const,
-    lineHeight: 28,
-  },
-  body: {
-    fontSize: 16,
-    fontWeight: '400' as const,
-    lineHeight: 24,
-  },
-  bodySmall: {
-    fontSize: 14,
-    fontWeight: '400' as const,
-    lineHeight: 20,
-  },
-  caption: {
-    fontSize: 12,
-    fontWeight: '400' as const,
-    lineHeight: 16,
+  weights: {
+    regular: '400' as const,
+    medium: '500' as const,
+    semibold: '600' as const,
+    bold: '700' as const,
   },
 };
 

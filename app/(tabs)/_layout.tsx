@@ -1,37 +1,110 @@
+
+import { Tabs } from 'expo-router';
 import React from 'react';
-import { Stack } from 'expo-router';
-import FloatingTabBar, { TabBarItem } from '@/components/FloatingTabBar';
+import { Platform } from 'react-native';
+import { IconSymbol } from '@/components/IconSymbol';
+import { colors } from '@/styles/commonStyles';
+import { useColorScheme } from 'react-native';
 
 export default function TabLayout() {
-  // Define the tabs configuration
-  const tabs: TabBarItem[] = [
-    {
-      name: '(home)',
-      route: '/(tabs)/(home)/',
-      icon: 'home',
-      label: 'Home',
-    },
-    {
-      name: 'profile',
-      route: '/(tabs)/profile',
-      icon: 'person',
-      label: 'Profile',
-    },
-  ];
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
 
-  // For Android and Web, use Stack navigation with custom floating tab bar
   return (
-    <>
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          animation: 'none', // Remove fade animation to prevent black screen flash
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.light.primary,
+        tabBarInactiveTintColor: isDark ? colors.dark.textSecondary : colors.light.textSecondary,
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: isDark ? colors.dark.card : colors.light.card,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="(home)"
+        options={{
+          title: 'Dashboard',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="house"
+              android_material_icon_name="home"
+              color={color}
+              size={24}
+            />
+          ),
         }}
-      >
-        <Stack.Screen key="home" name="(home)" />
-        <Stack.Screen key="profile" name="profile" />
-      </Stack>
-      <FloatingTabBar tabs={tabs} />
-    </>
+      />
+      <Tabs.Screen
+        name="operations"
+        options={{
+          title: 'Operations',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="checklist"
+              android_material_icon_name="checklist"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="sales"
+        options={{
+          title: 'Sales',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="chart.bar"
+              android_material_icon_name="bar-chart"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="hr"
+        options={{
+          title: 'HR',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="person.2"
+              android_material_icon_name="group"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="kpi"
+        options={{
+          title: 'KPI',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="chart.line.uptrend.xyaxis"
+              android_material_icon_name="trending-up"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Profile',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="person.circle"
+              android_material_icon_name="account-circle"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+    </Tabs>
   );
 }
