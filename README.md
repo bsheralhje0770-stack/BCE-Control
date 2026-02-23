@@ -1,4 +1,4 @@
-# Natively App
+# build-a-global-saas-
 
 This app was built using [Natively.dev](https://natively.dev) - a platform for creating mobile apps.
 

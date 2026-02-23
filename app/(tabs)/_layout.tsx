@@ -18,6 +18,10 @@ export default function TabLayout() {
         headerShown: false,
         tabBarStyle: {
           backgroundColor: isDark ? colors.dark.card : colors.light.card,
+          borderTopWidth: 1,
+          borderTopColor: isDark ? colors.dark.border : colors.light.border,
+          paddingBottom: Platform.OS === 'ios' ? 20 : 8,
+          height: Platform.OS === 'ios' ? 88 : 64,
         },
       }}
     >
@@ -29,20 +33,6 @@ export default function TabLayout() {
             <IconSymbol
               ios_icon_name="house"
               android_material_icon_name="home"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="alerts"
-        options={{
-          title: 'Alerts',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="bell"
-              android_material_icon_name="notifications"
               color={color}
               size={24}
             />
@@ -64,34 +54,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="sales"
-        options={{
-          title: 'Sales',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="chart.bar"
-              android_material_icon_name="bar-chart"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="hr"
-        options={{
-          title: 'HR',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="person.2"
-              android_material_icon_name="group"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="kpi"
         options={{
           title: 'KPI',
@@ -106,55 +68,13 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="quality"
+        name="alerts"
         options={{
-          title: 'Quality',
+          title: 'Alerts',
           tabBarIcon: ({ color }) => (
             <IconSymbol
-              ios_icon_name="checkmark.seal.fill"
-              android_material_icon_name="verified"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="ai-analytics"
-        options={{
-          title: 'AI',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="brain"
-              android_material_icon_name="lightbulb"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="pos-connector"
-        options={{
-          title: 'POS',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="link"
-              android_material_icon_name="link"
-              color={color}
-              size={24}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="franchise"
-        options={{
-          title: 'Franchise',
-          tabBarIcon: ({ color }) => (
-            <IconSymbol
-              ios_icon_name="building.2"
-              android_material_icon_name="store"
+              ios_icon_name="bell"
+              android_material_icon_name="notifications"
               color={color}
               size={24}
             />
@@ -164,15 +84,52 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'Profile',
+          title: 'More',
           tabBarIcon: ({ color }) => (
             <IconSymbol
-              ios_icon_name="person.circle"
-              android_material_icon_name="account-circle"
+              ios_icon_name="ellipsis.circle"
+              android_material_icon_name="more-horiz"
               color={color}
               size={24}
             />
           ),
+        }}
+      />
+      {/* Hidden tabs - accessible via navigation but not shown in tab bar */}
+      <Tabs.Screen
+        name="sales"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="hr"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="quality"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="ai-analytics"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="pos-connector"
+        options={{
+          href: null,
+        }}
+      />
+      <Tabs.Screen
+        name="franchise"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

@@ -70,25 +70,21 @@ export default function DashboardScreen() {
     try {
       console.log('Loading dashboard data for user:', user?.email);
 
-      // Try to load admin analytics to determine if user is super admin
       try {
         console.log('[API] Requesting /api/admin/analytics');
         const analyticsData = await authenticatedGet<Analytics>('/api/admin/analytics');
         setAnalytics(analyticsData);
         setIsSuperAdmin(true);
 
-        // Load all restaurants for super admin
         console.log('[API] Requesting /api/admin/restaurants');
         const restaurantsData = await authenticatedGet<Restaurant[]>('/api/admin/restaurants');
         setRestaurants(restaurantsData || []);
       } catch (adminErr: any) {
-        // Not a super admin or endpoint not available
         if (adminErr?.message?.includes('403') || adminErr?.message?.includes('401')) {
           setIsSuperAdmin(false);
         }
         console.log('Not super admin or admin endpoints unavailable:', adminErr?.message);
 
-        // Load branches for restaurant admin
         try {
           console.log('[API] Requesting /api/restaurant/branches');
           const branchesData = await authenticatedGet<Branch[]>('/api/restaurant/branches');
@@ -224,78 +220,86 @@ export default function DashboardScreen() {
           </View>
         )}
 
-        {/* Quick Actions */}
+        {/* Core Modules */}
         <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Quick Actions</Text>
-          <View style={styles.actionsGrid}>
-            {isSuperAdmin && (
-              <TouchableOpacity
-                style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
-                onPress={() => console.log('Add Restaurant tapped')}
-              >
-                <IconSymbol
-                  ios_icon_name="plus.circle.fill"
-                  android_material_icon_name="add-circle"
-                  size={32}
-                  color={theme.primary}
-                />
-                <Text style={[styles.actionText, { color: theme.text }]}>{t('add_restaurant')}</Text>
-              </TouchableOpacity>
-            )}
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Core Modules</Text>
+          <View style={styles.moduleGrid}>
             <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
-              onPress={() => console.log('Add Branch tapped')}
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/sales')}
             >
               <IconSymbol
-                ios_icon_name="plus.circle.fill"
-                android_material_icon_name="add-circle"
+                ios_icon_name="chart.bar"
+                android_material_icon_name="bar-chart"
                 size={32}
-                color={theme.secondary}
+                color="#0F766E"
               />
-              <Text style={[styles.actionText, { color: theme.text }]}>{t('add_branch')}</Text>
+              <Text style={[styles.moduleText, { color: theme.text }]}>Sales</Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
-              onPress={() => console.log('Activity Logs tapped')}
-            >
-              <IconSymbol
-                ios_icon_name="list.bullet.clipboard"
-                android_material_icon_name="description"
-                size={32}
-                color={theme.accent}
-              />
-              <Text style={[styles.actionText, { color: theme.text }]}>{t('activity_logs')}</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
 
-        {/* Automation & Escalation */}
-        <View style={styles.section}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Automation & Escalation</Text>
-          <View style={styles.actionsGrid}>
             <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
-              onPress={() => router.push('/automation-rules')}
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/hr')}
             >
               <IconSymbol
-                ios_icon_name="gear"
-                android_material_icon_name="settings"
+                ios_icon_name="person.2"
+                android_material_icon_name="group"
                 size={32}
-                color="#F59E0B"
+                color="#14B8A6"
               />
-              <Text style={[styles.actionText, { color: theme.text }]}>Automation Rules</Text>
+              <Text style={[styles.moduleText, { color: theme.text }]}>HR</Text>
             </TouchableOpacity>
+
             <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
-              onPress={() => router.push('/escalation-policies')}
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/quality')}
             >
               <IconSymbol
-                ios_icon_name="clock"
-                android_material_icon_name="schedule"
+                ios_icon_name="checkmark.seal.fill"
+                android_material_icon_name="verified"
                 size={32}
                 color="#10B981"
               />
-              <Text style={[styles.actionText, { color: theme.text }]}>Escalation Policies</Text>
+              <Text style={[styles.moduleText, { color: theme.text }]}>Quality</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/compliance')}
+            >
+              <IconSymbol
+                ios_icon_name="doc.text.fill"
+                android_material_icon_name="description"
+                size={32}
+                color="#F59E0B"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Compliance</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/incidents')}
+            >
+              <IconSymbol
+                ios_icon_name="exclamationmark.triangle.fill"
+                android_material_icon_name="warning"
+                size={32}
+                color="#EF4444"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Incidents</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/ai-analytics')}
+            >
+              <IconSymbol
+                ios_icon_name="brain"
+                android_material_icon_name="lightbulb"
+                size={32}
+                color="#8B5CF6"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>AI Analytics</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -303,9 +307,9 @@ export default function DashboardScreen() {
         {/* Governance & Risk */}
         <View style={styles.section}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>Governance & Risk</Text>
-          <View style={styles.actionsGrid}>
+          <View style={styles.moduleGrid}>
             <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
               onPress={() => router.push('/governance-dashboard')}
             >
               <IconSymbol
@@ -314,10 +318,11 @@ export default function DashboardScreen() {
                 size={32}
                 color="#8B5CF6"
               />
-              <Text style={[styles.actionText, { color: theme.text }]}>Governance Dashboard</Text>
+              <Text style={[styles.moduleText, { color: theme.text }]}>Dashboard</Text>
             </TouchableOpacity>
+
             <TouchableOpacity
-              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
               onPress={() => router.push('/governance')}
             >
               <IconSymbol
@@ -326,26 +331,238 @@ export default function DashboardScreen() {
                 size={32}
                 color="#EF4444"
               />
-              <Text style={[styles.actionText, { color: theme.text }]}>Governance Control</Text>
+              <Text style={[styles.moduleText, { color: theme.text }]}>Control</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/root-cause-analysis')}
+            >
+              <IconSymbol
+                ios_icon_name="magnifyingglass"
+                android_material_icon_name="search"
+                size={32}
+                color="#F59E0B"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Root Cause</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/copilot-history')}
+            >
+              <IconSymbol
+                ios_icon_name="sparkles"
+                android_material_icon_name="star"
+                size={32}
+                color="#14B8A6"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Copilot</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* Empty State */}
-        <View style={[styles.emptyState, { backgroundColor: theme.card }, shadows.sm]}>
-          <IconSymbol
-            ios_icon_name="tray"
-            android_material_icon_name="inbox"
-            size={48}
-            color={theme.textSecondary}
-          />
-          <Text style={[styles.emptyStateText, { color: theme.textSecondary }]}>
-            {t('no_data')}
-          </Text>
-          <Text style={[styles.emptyStateSubtext, { color: theme.textSecondary }]}>
-            Start by adding restaurants and branches
-          </Text>
+        {/* Automation */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Automation</Text>
+          <View style={styles.moduleGrid}>
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/automation-rules')}
+            >
+              <IconSymbol
+                ios_icon_name="gear"
+                android_material_icon_name="settings"
+                size={32}
+                color="#F59E0B"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Rules</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/escalation-policies')}
+            >
+              <IconSymbol
+                ios_icon_name="clock"
+                android_material_icon_name="schedule"
+                size={32}
+                color="#10B981"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Escalation</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/approval-workflows')}
+            >
+              <IconSymbol
+                ios_icon_name="checkmark.circle.fill"
+                android_material_icon_name="check-circle"
+                size={32}
+                color="#14B8A6"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Approvals</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/evidence-requirements')}
+            >
+              <IconSymbol
+                ios_icon_name="camera.fill"
+                android_material_icon_name="camera"
+                size={32}
+                color="#8B5CF6"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Evidence</Text>
+            </TouchableOpacity>
+          </View>
         </View>
+
+        {/* Integrations */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Integrations</Text>
+          <View style={styles.moduleGrid}>
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/pos-connector')}
+            >
+              <IconSymbol
+                ios_icon_name="link"
+                android_material_icon_name="link"
+                size={32}
+                color="#0F766E"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>POS</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/(tabs)/franchise')}
+            >
+              <IconSymbol
+                ios_icon_name="building.2"
+                android_material_icon_name="store"
+                size={32}
+                color="#14B8A6"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>Franchise</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/api-keys-management')}
+            >
+              <IconSymbol
+                ios_icon_name="key.fill"
+                android_material_icon_name="vpn-key"
+                size={32}
+                color="#F59E0B"
+              />
+              <Text style={[styles.moduleText, { color: theme.text }]}>API Keys</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Super Admin Only */}
+        {isSuperAdmin && (
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>Super Admin</Text>
+            <View style={styles.moduleGrid}>
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/global-dashboard')}
+              >
+                <IconSymbol
+                  ios_icon_name="globe"
+                  android_material_icon_name="public"
+                  size={32}
+                  color="#0F766E"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Global</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/saas-admin')}
+              >
+                <IconSymbol
+                  ios_icon_name="building.2"
+                  android_material_icon_name="business"
+                  size={32}
+                  color="#14B8A6"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>SaaS Admin</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/investor-metrics')}
+              >
+                <IconSymbol
+                  ios_icon_name="chart.line.uptrend.xyaxis"
+                  android_material_icon_name="trending-up"
+                  size={32}
+                  color="#10B981"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Metrics</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/countries-management')}
+              >
+                <IconSymbol
+                  ios_icon_name="flag.fill"
+                  android_material_icon_name="flag"
+                  size={32}
+                  color="#F59E0B"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Countries</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/regulatory-compliance')}
+              >
+                <IconSymbol
+                  ios_icon_name="doc.text.fill"
+                  android_material_icon_name="description"
+                  size={32}
+                  color="#8B5CF6"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Regulatory</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/security-dashboard')}
+              >
+                <IconSymbol
+                  ios_icon_name="lock.shield.fill"
+                  android_material_icon_name="security"
+                  size={32}
+                  color="#EF4444"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Security</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[styles.moduleCard, { backgroundColor: theme.card }, shadows.sm]}
+                onPress={() => router.push('/whitelabel-settings')}
+              >
+                <IconSymbol
+                  ios_icon_name="paintbrush.fill"
+                  android_material_icon_name="palette"
+                  size={32}
+                  color="#14B8A6"
+                />
+                <Text style={[styles.moduleText, { color: theme.text }]}>Branding</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -362,7 +579,7 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: spacing.md,
-    ...typography.body,
+    fontSize: typography.sizes.md,
   },
   header: {
     flexDirection: 'row',
@@ -390,10 +607,12 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   headerTitle: {
-    ...typography.h3,
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
   },
   headerSubtitle: {
-    ...typography.caption,
+    fontSize: typography.sizes.xs,
+    marginTop: 2,
   },
   headerRight: {
     flexDirection: 'row',
@@ -423,11 +642,12 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   welcomeTitle: {
-    ...typography.h2,
+    fontSize: typography.sizes.xxl,
+    fontWeight: typography.weights.bold,
     marginBottom: spacing.xs,
   },
   welcomeEmail: {
-    ...typography.body,
+    fontSize: typography.sizes.md,
   },
   analyticsGrid: {
     flexDirection: 'row',
@@ -441,11 +661,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   analyticsValue: {
-    ...typography.h1,
+    fontSize: 32,
+    fontWeight: typography.weights.bold,
     marginTop: spacing.sm,
   },
   analyticsLabel: {
-    ...typography.caption,
+    fontSize: typography.sizes.xs,
     textAlign: 'center',
     marginTop: spacing.xs,
   },
@@ -453,38 +674,27 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionTitle: {
-    ...typography.h3,
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
     marginBottom: spacing.md,
   },
-  actionsGrid: {
+  moduleGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: spacing.md,
   },
-  actionCard: {
-    width: '47%',
-    padding: spacing.lg,
+  moduleCard: {
+    width: '30%',
+    aspectRatio: 1,
+    padding: spacing.md,
     borderRadius: borderRadius.md,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.sm,
   },
-  actionText: {
-    ...typography.bodySmall,
-    textAlign: 'center',
-  },
-  emptyState: {
-    padding: spacing.xxl,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-    marginTop: spacing.lg,
-  },
-  emptyStateText: {
-    ...typography.h3,
-    marginTop: spacing.md,
-  },
-  emptyStateSubtext: {
-    ...typography.bodySmall,
-    marginTop: spacing.xs,
+  moduleText: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.medium,
     textAlign: 'center',
   },
 });
