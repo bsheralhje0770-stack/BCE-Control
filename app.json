@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Natively App",
-    "slug": "Natively App",
+    "name": "build-a-global-saas-",
+    "slug": "build-a-global-saas-",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/app-icon-khd.png",
@@ -36,7 +36,7 @@
       "expo-router",
       "expo-web-browser"
     ],
-    "scheme": "Natively App",
+    "scheme": "build-a-global-saas-",
     "experiments": {
       "typedRoutes": true
     },
