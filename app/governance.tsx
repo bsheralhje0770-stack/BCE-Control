@@ -830,6 +830,23 @@ export default function GovernanceScreen() {
           <Text style={[styles.subtitle, { color: textColor }]}>
             Manage approvals, evidence, and lock mode
           </Text>
+          
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: colors.primary, marginTop: spacing.md }]}
+            onPress={() => router.push('/governance-dashboard')}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
+              <IconSymbol
+                ios_icon_name="chart.bar.fill"
+                android_material_icon_name="bar-chart"
+                size={20}
+                color="#fff"
+              />
+              <Text style={[styles.buttonText, { color: '#fff', marginLeft: spacing.sm }]}>
+                View Governance Dashboard
+              </Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         {renderActiveWatches()}

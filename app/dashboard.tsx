@@ -289,6 +289,37 @@ export default function DashboardScreen() {
           </View>
         </View>
 
+        {/* Governance & Risk */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Governance & Risk</Text>
+          <View style={styles.actionsGrid}>
+            <TouchableOpacity
+              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/governance-dashboard')}
+            >
+              <IconSymbol
+                ios_icon_name="chart.bar.fill"
+                android_material_icon_name="bar-chart"
+                size={32}
+                color="#8B5CF6"
+              />
+              <Text style={[styles.actionText, { color: theme.text }]}>Governance Dashboard</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/governance')}
+            >
+              <IconSymbol
+                ios_icon_name="lock.shield.fill"
+                android_material_icon_name="lock"
+                size={32}
+                color="#EF4444"
+              />
+              <Text style={[styles.actionText, { color: theme.text }]}>Governance Control</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         {/* Empty State */}
         <View style={[styles.emptyState, { backgroundColor: theme.card }, shadows.sm]}>
           <IconSymbol
