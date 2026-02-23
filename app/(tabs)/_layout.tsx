@@ -92,6 +92,20 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="quality"
+        options={{
+          title: 'Quality',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="checkmark.seal.fill"
+              android_material_icon_name="verified"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
