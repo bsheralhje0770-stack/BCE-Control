@@ -258,6 +258,37 @@ export default function DashboardScreen() {
           </View>
         </View>
 
+        {/* Automation & Escalation */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>Automation & Escalation</Text>
+          <View style={styles.actionsGrid}>
+            <TouchableOpacity
+              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/automation-rules')}
+            >
+              <IconSymbol
+                ios_icon_name="gear"
+                android_material_icon_name="settings"
+                size={32}
+                color="#F59E0B"
+              />
+              <Text style={[styles.actionText, { color: theme.text }]}>Automation Rules</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionCard, { backgroundColor: theme.card }, shadows.sm]}
+              onPress={() => router.push('/escalation-policies')}
+            >
+              <IconSymbol
+                ios_icon_name="clock"
+                android_material_icon_name="schedule"
+                size={32}
+                color="#10B981"
+              />
+              <Text style={[styles.actionText, { color: theme.text }]}>Escalation Policies</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
         {/* Empty State */}
         <View style={[styles.emptyState, { backgroundColor: theme.card }, shadows.sm]}>
           <IconSymbol

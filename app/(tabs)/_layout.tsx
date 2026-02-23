@@ -36,6 +36,20 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="alerts"
+        options={{
+          title: 'Alerts',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="bell"
+              android_material_icon_name="notifications"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="operations"
         options={{
           title: 'Operations',
