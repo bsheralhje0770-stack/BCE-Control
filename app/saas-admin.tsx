@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import {
   View,
@@ -203,74 +204,36 @@ export default function SaaSAdminScreen() {
     try {
       setLoading(true);
       console.log('Loading SaaS Admin data...');
-      
-      // TODO: Backend Integration - GET /api/admin/dashboard
-      const mockDashboard: AdminDashboard = {
-        total_active_restaurants: 45,
-        total_suspended: 3,
-        mrr: 125000,
-        churn_rate: 2.5,
-        plan_distribution: {
-          Basic: 20,
-          Pro: 18,
-          Enterprise: 7,
-        },
-        recent_payments: [],
-        system_alerts: [],
-      };
-      setDashboard(mockDashboard);
 
-      // TODO: Backend Integration - GET /api/subscriptions
-      const mockSubscriptions: Subscription[] = [
-        {
-          subscription_id: '1',
-          restaurant_id: 'rest-1',
-          restaurant_name: 'The Golden Fork',
-          plan_type: 'Enterprise',
-          price: 499,
-          billing_cycle: 'Monthly',
-          status: 'Active',
-          start_date: new Date(2024, 0, 1).toISOString(),
-          end_date: null,
-        },
-        {
-          subscription_id: '2',
-          restaurant_id: 'rest-2',
-          restaurant_name: 'Bella Italia',
-          plan_type: 'Pro',
-          price: 199,
-          billing_cycle: 'Monthly',
-          status: 'Active',
-          start_date: new Date(2024, 0, 15).toISOString(),
-          end_date: null,
-        },
-        {
-          subscription_id: '3',
-          restaurant_id: 'rest-3',
-          restaurant_name: 'Sushi Master',
-          plan_type: 'Basic',
-          price: 99,
-          billing_cycle: 'Monthly',
-          status: 'Expired',
-          start_date: new Date(2023, 11, 1).toISOString(),
-          end_date: new Date(2024, 0, 31).toISOString(),
-        },
-      ];
-      setSubscriptions(mockSubscriptions);
+      // Fetch admin dashboard
+      console.log('[API] Requesting /api/admin/dashboard');
+      try {
+        const dashboardData = await authenticatedGet<AdminDashboard>('/api/admin/dashboard');
+        setDashboard(dashboardData);
+      } catch (err) {
+        console.warn('[API] Admin dashboard not available:', err);
+        setDashboard(null);
+      }
 
-      // TODO: Backend Integration - GET /api/admin/revenue-analytics?period=month
-      const mockAnalytics: RevenueAnalytics = {
-        mrr: 125000,
-        arr: 1500000,
-        new_subscriptions: 8,
-        cancelled_subscriptions: 2,
-        revenue_by_plan: {
-          Basic: 35000,
-          Pro: 55000,
-          Enterprise: 35000,
-        },
-      };
-      setAnalytics(mockAnalytics);
+      // Fetch subscriptions
+      console.log('[API] Requesting /api/subscriptions');
+      try {
+        const subsData = await authenticatedGet<Subscription[]>('/api/subscriptions');
+        setSubscriptions(subsData || []);
+      } catch (err) {
+        console.warn('[API] Subscriptions not available:', err);
+        setSubscriptions([]);
+      }
+
+      // Fetch revenue analytics
+      console.log('[API] Requesting /api/admin/revenue-analytics?period=month');
+      try {
+        const analyticsData = await authenticatedGet<RevenueAnalytics>('/api/admin/revenue-analytics?period=month');
+        setAnalytics(analyticsData);
+      } catch (err) {
+        console.warn('[API] Revenue analytics not available:', err);
+        setAnalytics(null);
+      }
 
     } catch (error) {
       console.error('Error loading admin data:', error);

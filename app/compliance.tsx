@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useRouter, Stack } from 'expo-router';
 import {
@@ -46,55 +47,28 @@ const ComplianceScreen = () => {
   const loadComplianceData = async () => {
     try {
       console.log('Loading compliance data...');
-      // TODO: Backend Integration - GET /api/compliance → [{ compliance_id, branch_id, type, required, submitted, due_date, status }]
-      // TODO: Backend Integration - GET /api/compliance/rate → { total, compliant, non_compliant, rate_percentage }
 
-      // Mock data
-      setComplianceItems([
-        {
-          compliance_id: '1',
-          branch_id: 'branch-1',
-          type: 'HACCP',
-          required: true,
-          submitted: true,
-          due_date: '2024-01-20',
-          status: 'Compliant',
-        },
-        {
-          compliance_id: '2',
-          branch_id: 'branch-1',
-          type: 'Temp Log',
-          required: true,
-          submitted: false,
-          due_date: '2024-01-18',
-          status: 'Non-Compliant',
-        },
-        {
-          compliance_id: '3',
-          branch_id: 'branch-2',
-          type: 'Checklist',
-          required: true,
-          submitted: true,
-          due_date: '2024-01-22',
-          status: 'Compliant',
-        },
-        {
-          compliance_id: '4',
-          branch_id: 'branch-1',
-          type: 'Inspection',
-          required: false,
-          submitted: false,
-          due_date: '2024-01-25',
-          status: 'Pending',
-        },
-      ]);
+      // Fetch compliance items
+      console.log('[API] Requesting /api/compliance');
+      try {
+        const itemsData = await authenticatedGet<ComplianceItem[]>('/api/compliance');
+        setComplianceItems(itemsData || []);
+      } catch (err) {
+        console.warn('[API] Compliance items not available:', err);
+        setComplianceItems([]);
+      }
 
-      setComplianceRate({
-        total: 4,
-        compliant: 2,
-        non_compliant: 1,
-        rate_percentage: 66.7,
-      });
+      // Fetch compliance rate
+      console.log('[API] Requesting /api/compliance/rate');
+      try {
+        const rateData = await authenticatedGet<{ total: number; compliant: number; non_compliant: number; rate_percentage: number }>('/api/compliance/rate');
+        if (rateData) {
+          setComplianceRate(rateData);
+        }
+      } catch (err) {
+        console.warn('[API] Compliance rate not available:', err);
+      }
+
     } catch (error) {
       console.error('Error loading compliance data:', error);
     } finally {

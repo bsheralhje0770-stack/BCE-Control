@@ -2,7 +2,6 @@
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
-import { useRouter, Stack } from 'expo-router';
 import {
   View,
   Text,
@@ -12,10 +11,13 @@ import {
   ActivityIndicator,
   useColorScheme,
   RefreshControl,
+  Modal,
 } from 'react-native';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
+import { useRouter, Stack } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { authenticatedGet, authenticatedPut } from '@/utils/api';
 
 interface Incident {
   incident_id: string;
@@ -26,6 +28,8 @@ interface Incident {
   status: string;
   created_at: string;
   responsible_user_name: string;
+  has_rca: boolean;
+  rca_approved: boolean;
 }
 
 interface CAPA {
@@ -38,9 +42,180 @@ interface CAPA {
   verification_status: string;
 }
 
-const IncidentsScreen = () => {
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  scrollContent: {
+    padding: spacing.md,
+    paddingBottom: 100,
+  },
+  filterContainer: {
+    flexDirection: 'row',
+    marginBottom: spacing.md,
+    gap: spacing.sm,
+  },
+  filterButton: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  filterButtonActive: {
+    backgroundColor: colors.primary,
+    borderColor: colors.primary,
+  },
+  filterButtonText: {
+    fontSize: typography.sizes.sm,
+    color: colors.text,
+  },
+  filterButtonTextActive: {
+    color: colors.white,
+  },
+  incidentCard: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.md,
+    borderLeftWidth: 4,
+  },
+  incidentHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    marginBottom: spacing.sm,
+  },
+  incidentCategory: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.text,
+  },
+  incidentDescription: {
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    marginBottom: spacing.sm,
+  },
+  incidentMeta: {
+    fontSize: typography.sizes.sm,
+    color: colors.textSecondary,
+    marginBottom: spacing.xs,
+  },
+  badge: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
+    fontSize: typography.sizes.xs,
+    fontWeight: typography.weights.semibold,
+    color: colors.white,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: typography.sizes.md,
+    color: colors.textSecondary,
+    textAlign: 'center',
+    marginTop: spacing.xl,
+  },
+  sectionTitle: {
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  capaCard: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  capaDescription: {
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    marginBottom: spacing.xs,
+  },
+  capaAssigned: {
+    fontSize: typography.sizes.sm,
+    color: colors.textSecondary,
+  },
+  button: {
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  buttonText: {
+    color: colors.white,
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+  },
+  warningBadge: {
+    backgroundColor: colors.warning,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
+    marginTop: spacing.sm,
+    alignSelf: 'flex-start',
+  },
+  warningText: {
+    fontSize: typography.sizes.xs,
+    color: colors.white,
+    fontWeight: typography.weights.semibold,
+  },
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
+  },
+  modalContent: {
+    backgroundColor: colors.surface,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
+    width: '80%',
+  },
+  modalTitle: {
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
+    marginBottom: spacing.md,
+  },
+  modalText: {
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    marginBottom: spacing.md,
+    lineHeight: 22,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+  },
+  modalButton: {
+    flex: 1,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+  },
+  modalButtonPrimary: {
+    backgroundColor: colors.primary,
+  },
+  modalButtonSecondary: {
+    backgroundColor: colors.border,
+  },
+});
+
+export default function IncidentsScreen() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
   const { t } = useLanguage();
   const router = useRouter();
   const { user } = useAuth();
@@ -48,161 +223,116 @@ const IncidentsScreen = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [incidents, setIncidents] = useState<Incident[]>([]);
-  const [capaItems, setCapaItems] = useState<CAPA[]>([]);
-  const [selectedFilter, setSelectedFilter] = useState<string>('All');
+  const [capas, setCapas] = useState<CAPA[]>([]);
+  const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [showCloseWarning, setShowCloseWarning] = useState(false);
+  const [selectedIncident, setSelectedIncident] = useState<Incident | null>(null);
 
   useEffect(() => {
     loadIncidentsData();
-  }, []);
+  }, [filterStatus]);
 
   const loadIncidentsData = async () => {
+    if (!user?.id) return;
+
     try {
+      setLoading(true);
       console.log('Loading incidents data...');
-      // TODO: Backend Integration - GET /api/incidents → [{ incident_id, branch_id, category, severity, description, status, created_at, responsible_user_name }]
-      // TODO: Backend Integration - GET /api/capa → [{ capa_id, incident_id, action_description, assigned_to_name, due_date, status, verification_status }]
-      // TODO: Backend Integration - GET /api/incidents/critical → critical incidents with branch locked status
 
-      // Mock data
-      setIncidents([
-        {
-          incident_id: '1',
-          branch_id: 'branch-1',
-          category: 'Sales Drop',
-          severity: 'High',
-          description: 'Sales dropped 25% compared to last week',
-          status: 'Open',
-          created_at: '2024-01-15T10:30:00Z',
-          responsible_user_name: 'John Doe',
-        },
-        {
-          incident_id: '2',
-          branch_id: 'branch-2',
-          category: 'QC Failure',
-          severity: 'Critical',
-          description: 'Critical hygiene violation detected during surprise audit',
-          status: 'In Progress',
-          created_at: '2024-01-14T14:20:00Z',
-          responsible_user_name: 'Jane Smith',
-        },
-        {
-          incident_id: '3',
-          branch_id: 'branch-1',
-          category: 'Cost Spike',
-          severity: 'Medium',
-          description: 'Food cost percentage exceeded target for 2 consecutive weeks',
-          status: 'Open',
-          created_at: '2024-01-13T09:15:00Z',
-          responsible_user_name: 'Mike Johnson',
-        },
-        {
-          incident_id: '4',
-          branch_id: 'branch-3',
-          category: 'Equipment',
-          severity: 'Low',
-          description: 'Refrigerator temperature fluctuation',
-          status: 'Resolved',
-          created_at: '2024-01-12T16:45:00Z',
-          responsible_user_name: 'Sarah Williams',
-        },
-      ]);
+      // Fetch incidents
+      const statusParam = filterStatus !== 'all' ? `?status=${encodeURIComponent(filterStatus)}` : '';
+      console.log('[API] Requesting /api/incidents' + statusParam);
+      try {
+        const incidentsData = await authenticatedGet<Incident[]>(`/api/incidents${statusParam}`);
+        setIncidents(incidentsData || []);
+      } catch (err) {
+        console.warn('[API] Incidents not available:', err);
+        setIncidents([]);
+      }
 
-      setCapaItems([
-        {
-          capa_id: '1',
-          incident_id: '1',
-          action_description: 'Review menu pricing and promotional strategy',
-          assigned_to_name: 'John Doe',
-          due_date: '2024-01-20',
-          status: 'In Progress',
-          verification_status: 'Pending',
-        },
-        {
-          capa_id: '2',
-          incident_id: '2',
-          action_description: 'Conduct staff retraining on hygiene protocols',
-          assigned_to_name: 'Jane Smith',
-          due_date: '2024-01-18',
-          status: 'Pending',
-          verification_status: 'Pending',
-        },
-      ]);
+      // Fetch CAPA items
+      console.log('[API] Requesting /api/capa');
+      try {
+        const capaData = await authenticatedGet<CAPA[]>('/api/capa');
+        setCapas(capaData || []);
+      } catch (err) {
+        console.warn('[API] CAPA not available:', err);
+        setCapas([]);
+      }
+
+      console.log('Incidents data loaded successfully');
     } catch (error) {
       console.error('Error loading incidents data:', error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
-    loadIncidentsData();
+    await loadIncidentsData();
+    setRefreshing(false);
+  };
+
+  const handleCloseIncident = async (incident: Incident) => {
+    if (!incident.has_rca || !incident.rca_approved) {
+      setSelectedIncident(incident);
+      setShowCloseWarning(true);
+    } else {
+      // Proceed with closing
+      try {
+        console.log('[API] Requesting PUT /api/incidents/' + incident.incident_id);
+        await authenticatedPut(`/api/incidents/${incident.incident_id}`, { status: 'Closed' });
+        console.log('Incident closed successfully:', incident.incident_id);
+        await loadIncidentsData();
+      } catch (error) {
+        console.error('Error closing incident:', error);
+      }
+    }
   };
 
   const getSeverityColor = (severity: string) => {
-    const severityColorMap = {
-      Critical: colors.error,
-      High: colors.warning,
-      Medium: colors.info,
-      Low: colors.textSecondary,
-    };
-    return severityColorMap[severity as keyof typeof severityColorMap] || colors.textSecondary;
+    const severityValue = severity.toLowerCase();
+    if (severityValue === 'low') return colors.success;
+    if (severityValue === 'medium') return colors.warning;
+    if (severityValue === 'high') return colors.error;
+    return colors.error;
   };
 
   const getStatusColor = (status: string) => {
-    const statusColorMap = {
-      Open: colors.error,
-      'In Progress': colors.warning,
-      Resolved: colors.success,
-      Closed: colors.textSecondary,
-    };
-    return statusColorMap[status as keyof typeof statusColorMap] || colors.textSecondary;
+    const statusValue = status.toLowerCase();
+    if (statusValue === 'open') return colors.error;
+    if (statusValue === 'in progress') return colors.warning;
+    if (statusValue === 'resolved') return colors.info;
+    return colors.success;
   };
 
   const getCategoryIcon = (category: string) => {
-    const categoryIconMap = {
-      'Sales Drop': 'trending-down',
-      'Cost Spike': 'attach-money',
-      'QC Failure': 'warning',
-      'HR Issue': 'person',
-      Equipment: 'build',
-      Other: 'info',
-    };
-    return categoryIconMap[category as keyof typeof categoryIconMap] || 'info';
+    const categoryValue = category.toLowerCase();
+    if (categoryValue.includes('cost')) return 'attach-money';
+    if (categoryValue.includes('qc') || categoryValue.includes('quality')) return 'verified';
+    if (categoryValue.includes('hr')) return 'person';
+    if (categoryValue.includes('sales')) return 'trending-down';
+    return 'warning';
   };
 
   const renderFilterButtons = () => {
-    const filters = ['All', 'Critical', 'High', 'Open', 'In Progress'];
+    const filters = ['all', 'open', 'in progress', 'resolved', 'closed'];
 
     return (
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.filterContainer}
-        contentContainerStyle={styles.filterContent}
-      >
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterContainer}>
         {filters.map((filter) => {
-          const isSelected = selectedFilter === filter;
+          const isActive = filterStatus === filter;
+          const filterLabel = filter.charAt(0).toUpperCase() + filter.slice(1);
+          
           return (
             <TouchableOpacity
               key={filter}
-              style={[
-                styles.filterButton,
-                {
-                  backgroundColor: isSelected ? colors.primary : (isDark ? colors.cardDark : colors.cardLight),
-                },
-              ]}
-              onPress={() => setSelectedFilter(filter)}
+              style={[styles.filterButton, isActive && styles.filterButtonActive]}
+              onPress={() => setFilterStatus(filter)}
             >
-              <Text
-                style={[
-                  styles.filterText,
-                  {
-                    color: isSelected ? '#FFFFFF' : (isDark ? colors.textDark : colors.textLight),
-                  },
-                ]}
-              >
-                {filter}
+              <Text style={[styles.filterButtonText, isActive && styles.filterButtonTextActive]}>
+                {filterLabel}
               </Text>
             </TouchableOpacity>
           );
@@ -212,290 +342,183 @@ const IncidentsScreen = () => {
   };
 
   const renderIncidentsList = () => {
-    const filteredIncidents = incidents.filter((incident) => {
-      if (selectedFilter === 'All') {
-        return true;
-      }
-      if (selectedFilter === 'Critical' || selectedFilter === 'High') {
-        return incident.severity === selectedFilter;
-      }
-      return incident.status === selectedFilter;
-    });
+    const filteredIncidents = filterStatus === 'all' 
+      ? incidents 
+      : incidents.filter(i => i.status.toLowerCase() === filterStatus);
 
     if (filteredIncidents.length === 0) {
-      return (
-        <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-            No incidents found
-          </Text>
-        </View>
-      );
+      const emptyMessage = `No ${filterStatus === 'all' ? '' : filterStatus} incidents found`;
+      return <Text style={styles.emptyText}>{emptyMessage}</Text>;
     }
 
     return filteredIncidents.map((incident) => {
       const severityColor = getSeverityColor(incident.severity);
       const statusColor = getStatusColor(incident.status);
       const categoryIcon = getCategoryIcon(incident.category);
+      const canClose = incident.status.toLowerCase() !== 'closed';
 
       return (
-        <TouchableOpacity
-          key={incident.incident_id}
-          style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}
-          onPress={() => console.log('View incident details:', incident.incident_id)}
-        >
+        <View key={incident.incident_id} style={[styles.incidentCard, { borderLeftColor: severityColor }]}>
           <View style={styles.incidentHeader}>
-            <View style={styles.incidentLeft}>
-              <IconSymbol
-                ios_icon_name="exclamationmark.triangle.fill"
-                android_material_icon_name={categoryIcon}
-                size={24}
-                color={severityColor}
-              />
-              <View style={styles.incidentInfo}>
-                <Text style={[styles.incidentCategory, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs }}>
+                <IconSymbol 
+                  ios_icon_name="exclamationmark.triangle" 
+                  android_material_icon_name={categoryIcon} 
+                  size={16} 
+                  color={colors.text} 
+                />
+                <Text style={[styles.incidentCategory, { marginLeft: spacing.xs }]}>
                   {incident.category}
                 </Text>
-                <Text style={[styles.incidentDate, { color: colors.textSecondary }]}>
-                  {new Date(incident.created_at).toLocaleDateString()}
-                </Text>
               </View>
             </View>
-            <View style={styles.incidentBadges}>
-              <View style={[styles.severityBadge, { backgroundColor: severityColor }]}>
-                <Text style={styles.badgeText}>{incident.severity}</Text>
-              </View>
-              <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
-                <Text style={styles.badgeText}>{incident.status}</Text>
-              </View>
+            <View style={[styles.badge, { backgroundColor: severityColor }]}>
+              <Text style={styles.badgeText}>{incident.severity}</Text>
             </View>
           </View>
-          <Text style={[styles.incidentDescription, { color: isDark ? colors.textDark : colors.textLight }]}>
-            {incident.description}
+
+          <Text style={styles.incidentDescription}>{incident.description}</Text>
+
+          <Text style={styles.incidentMeta}>
+            Responsible: {incident.responsible_user_name}
           </Text>
-          <View style={styles.incidentFooter}>
-            <Text style={[styles.responsibleUser, { color: colors.textSecondary }]}>
-              Assigned to: {incident.responsible_user_name}
-            </Text>
+          <Text style={styles.incidentMeta}>
+            Created: {new Date(incident.created_at).toLocaleDateString()}
+          </Text>
+
+          <View style={[styles.badge, { backgroundColor: statusColor, marginTop: spacing.sm }]}>
+            <Text style={styles.badgeText}>{incident.status}</Text>
           </View>
-        </TouchableOpacity>
+
+          {!incident.has_rca && (
+            <View style={styles.warningBadge}>
+              <Text style={styles.warningText}>⚠️ RCA Required</Text>
+            </View>
+          )}
+
+          {incident.has_rca && !incident.rca_approved && (
+            <View style={styles.warningBadge}>
+              <Text style={styles.warningText}>⚠️ RCA Pending Approval</Text>
+            </View>
+          )}
+
+          <View style={{ flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm }}>
+            <TouchableOpacity
+              style={[styles.button, { flex: 1 }]}
+              onPress={() => router.push(`/root-cause-analysis?incidentId=${incident.incident_id}`)}
+            >
+              <Text style={styles.buttonText}>
+                {incident.has_rca ? 'View RCA' : 'Create RCA'}
+              </Text>
+            </TouchableOpacity>
+
+            {canClose && (
+              <TouchableOpacity
+                style={[styles.button, { flex: 1, backgroundColor: colors.success }]}
+                onPress={() => handleCloseIncident(incident)}
+              >
+                <Text style={styles.buttonText}>Close</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        </View>
       );
     });
   };
 
   const renderCAPASection = () => {
-    if (capaItems.length === 0) {
-      return null;
-    }
+    if (capas.length === 0) return null;
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <View style={styles.capaHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
-            Active CAPA Items
-          </Text>
-          <IconSymbol
-            ios_icon_name="checkmark.seal.fill"
-            android_material_icon_name="verified"
-            size={24}
-            color={colors.primary}
-          />
-        </View>
-        {capaItems.map((capa) => {
-          const statusColor = capa.status === 'Completed' ? colors.success : colors.warning;
-
+      <>
+        <Text style={styles.sectionTitle}>Corrective Actions (CAPA)</Text>
+        {capas.map((capa) => {
+          const statusColor = getStatusColor(capa.status);
+          
           return (
-            <TouchableOpacity
-              key={capa.capa_id}
-              style={styles.capaItem}
-              onPress={() => console.log('View CAPA details:', capa.capa_id)}
-            >
-              <View style={styles.capaLeft}>
-                <IconSymbol
-                  ios_icon_name="checkmark.circle.fill"
-                  android_material_icon_name="check-circle"
-                  size={20}
-                  color={statusColor}
-                />
-                <View style={styles.capaInfo}>
-                  <Text style={[styles.capaDescription, { color: isDark ? colors.textDark : colors.textLight }]}>
-                    {capa.action_description}
-                  </Text>
-                  <Text style={[styles.capaAssigned, { color: colors.textSecondary }]}>
-                    {capa.assigned_to_name} • Due: {capa.due_date}
-                  </Text>
-                </View>
-              </View>
-              <View style={[styles.capaStatusBadge, { backgroundColor: statusColor }]}>
+            <View key={capa.capa_id} style={styles.capaCard}>
+              <Text style={styles.capaDescription}>{capa.action_description}</Text>
+              <Text style={styles.capaAssigned}>
+                Assigned to: {capa.assigned_to_name}
+              </Text>
+              <Text style={styles.capaAssigned}>
+                Due: {new Date(capa.due_date).toLocaleDateString()}
+              </Text>
+              <View style={[styles.badge, { backgroundColor: statusColor, marginTop: spacing.sm }]}>
                 <Text style={styles.badgeText}>{capa.status}</Text>
               </View>
-            </TouchableOpacity>
+            </View>
           );
         })}
-      </View>
+      </>
     );
   };
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
-        <Stack.Screen options={{ title: 'Incident Management', headerShown: true }} />
-        <ActivityIndicator size="large" color={colors.primary} />
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <Stack.Screen options={{ title: 'Incidents', headerShown: true }} />
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color={colors.primary} />
+        </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
-      <Stack.Screen options={{ title: 'Incident Management', headerShown: true }} />
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <Stack.Screen options={{ title: 'Incidents', headerShown: true }} />
+      
       <ScrollView
-        style={styles.scrollView}
+        style={styles.container}
         contentContainerStyle={styles.scrollContent}
-        refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
-        }
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         {renderFilterButtons()}
-        {renderCAPASection()}
         {renderIncidentsList()}
-        <View style={{ height: 100 }} />
+        {renderCAPASection()}
       </ScrollView>
+
+      <Modal
+        visible={showCloseWarning}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowCloseWarning(false)}
+      >
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>Cannot Close Incident</Text>
+            <Text style={styles.modalText}>
+              This incident cannot be closed because:
+              {'\n\n'}
+              {!selectedIncident?.has_rca && '• Root Cause Analysis (RCA) is not completed\n'}
+              {selectedIncident?.has_rca && !selectedIncident?.rca_approved && '• RCA is not approved by reviewer\n'}
+              {'\n'}
+              Please complete the RCA with at least 3 WHY levels and get it approved before closing this incident.
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonPrimary]}
+                onPress={() => {
+                  setShowCloseWarning(false);
+                  if (selectedIncident) {
+                    router.push(`/root-cause-analysis?incidentId=${selectedIncident.incident_id}`);
+                  }
+                }}
+              >
+                <Text style={styles.buttonText}>Go to RCA</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modalButton, styles.modalButtonSecondary]}
+                onPress={() => setShowCloseWarning(false)}
+              >
+                <Text style={[styles.buttonText, { color: colors.text }]}>Cancel</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    padding: spacing.md,
-  },
-  filterContainer: {
-    marginBottom: spacing.md,
-  },
-  filterContent: {
-    gap: spacing.sm,
-  },
-  filterButton: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.full,
-  },
-  filterText: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.medium as any,
-  },
-  card: {
-    borderRadius: borderRadius.lg,
-    padding: spacing.lg,
-    marginBottom: spacing.md,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
-  },
-  cardTitle: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.semibold as any,
-  },
-  emptyText: {
-    fontSize: typography.sizes.md,
-    textAlign: 'center',
-  },
-  incidentHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    marginBottom: spacing.md,
-  },
-  incidentLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flex: 1,
-  },
-  incidentInfo: {
-    gap: spacing.xs,
-  },
-  incidentCategory: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold as any,
-  },
-  incidentDate: {
-    fontSize: typography.sizes.sm,
-  },
-  incidentBadges: {
-    gap: spacing.xs,
-    alignItems: 'flex-end',
-  },
-  severityBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  statusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  badgeText: {
-    color: '#FFFFFF',
-    fontSize: typography.sizes.xs,
-    fontWeight: typography.weights.semibold as any,
-  },
-  incidentDescription: {
-    fontSize: typography.sizes.md,
-    marginBottom: spacing.md,
-    lineHeight: 20,
-  },
-  incidentFooter: {
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingTop: spacing.sm,
-  },
-  responsibleUser: {
-    fontSize: typography.sizes.sm,
-  },
-  capaHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  capaItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  capaLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    flex: 1,
-  },
-  capaInfo: {
-    gap: spacing.xs,
-    flex: 1,
-  },
-  capaDescription: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.medium as any,
-  },
-  capaAssigned: {
-    fontSize: typography.sizes.sm,
-  },
-  capaStatusBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-});
-
-export default IncidentsScreen;
+}

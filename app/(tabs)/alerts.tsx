@@ -11,6 +11,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet, authenticatedPut } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
@@ -63,55 +64,33 @@ export default function AlertsScreen() {
     console.log('Loading alerts data...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/alerts with query params status and severity
-      // TODO: Backend Integration - GET /api/alerts/stats for statistics
-      
-      // Mock data for now
-      const mockAlerts: Alert[] = [
-        {
-          alert_id: '1',
-          severity: 'Critical',
-          title: 'Temperature Violation Detected',
-          message: 'Refrigerator temperature exceeded safe threshold',
-          status: 'New',
-          reference_type: 'QC',
-          created_at: new Date().toISOString(),
-        },
-        {
-          alert_id: '2',
-          severity: 'High',
-          title: 'Food Cost Above Target',
-          message: 'Food cost percentage exceeded target for 3 consecutive days',
-          status: 'New',
-          reference_type: 'KPI',
-          created_at: new Date(Date.now() - 86400000).toISOString(),
-        },
-        {
-          alert_id: '3',
-          severity: 'Warning',
-          title: 'Checklist Missing',
-          message: 'Closing checklist not submitted for evening shift',
-          status: 'Acked',
-          reference_type: 'Checklist',
-          created_at: new Date(Date.now() - 172800000).toISOString(),
-        },
-      ];
 
-      const mockStats: AlertStats = {
-        total: 15,
-        new: 8,
-        acked: 4,
-        resolved: 3,
-        by_severity: {
-          Info: 3,
-          Warning: 5,
-          High: 4,
-          Critical: 3,
-        },
-      };
+      // Build query params
+      const params = new URLSearchParams();
+      if (filterStatus !== 'all') params.append('status', filterStatus);
+      if (filterSeverity !== 'all') params.append('severity', filterSeverity);
+      const queryString = params.toString() ? `?${params.toString()}` : '';
 
-      setAlerts(mockAlerts);
-      setStats(mockStats);
+      // Fetch alerts
+      console.log('[API] Requesting /api/alerts' + queryString);
+      try {
+        const alertsData = await authenticatedGet<Alert[]>(`/api/alerts${queryString}`);
+        setAlerts(alertsData || []);
+      } catch (err) {
+        console.warn('[API] Alerts not available:', err);
+        setAlerts([]);
+      }
+
+      // Fetch alert stats
+      console.log('[API] Requesting /api/alerts/stats');
+      try {
+        const statsData = await authenticatedGet<AlertStats>('/api/alerts/stats');
+        setStats(statsData);
+      } catch (err) {
+        console.warn('[API] Alert stats not available:', err);
+        setStats(null);
+      }
+
     } catch (error) {
       console.error('Error loading alerts:', error);
     } finally {
@@ -126,15 +105,25 @@ export default function AlertsScreen() {
   };
 
   const handleAcknowledge = async (alertId: string) => {
-    console.log('Acknowledging alert:', alertId);
-    // TODO: Backend Integration - PUT /api/alerts/:id/acknowledge
-    await loadAlertsData();
+    try {
+      console.log('[API] Requesting PUT /api/alerts/' + alertId + '/acknowledge');
+      await authenticatedPut(`/api/alerts/${alertId}/acknowledge`, {});
+      console.log('Alert acknowledged:', alertId);
+      await loadAlertsData();
+    } catch (error) {
+      console.error('Error acknowledging alert:', error);
+    }
   };
 
   const handleResolve = async (alertId: string) => {
-    console.log('Resolving alert:', alertId);
-    // TODO: Backend Integration - PUT /api/alerts/:id/resolve
-    await loadAlertsData();
+    try {
+      console.log('[API] Requesting PUT /api/alerts/' + alertId + '/resolve');
+      await authenticatedPut(`/api/alerts/${alertId}/resolve`, {});
+      console.log('Alert resolved:', alertId);
+      await loadAlertsData();
+    } catch (error) {
+      console.error('Error resolving alert:', error);
+    }
   };
 
   const getSeverityColor = (severity: string) => {

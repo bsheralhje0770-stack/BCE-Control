@@ -17,6 +17,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { colors, spacing, borderRadius, typography, shadows } from '@/styles/commonStyles';
 import { IconSymbol } from '@/components/IconSymbol';
 import { useRouter } from 'expo-router';
+import { authenticatedGet } from '@/utils/api';
 
 interface Restaurant {
   id: string;
@@ -68,25 +69,35 @@ export default function DashboardScreen() {
   const loadDashboardData = async () => {
     try {
       console.log('Loading dashboard data for user:', user?.email);
-      
-      // TODO: Backend Integration - Check user role from user metadata
-      // For now, simulate role check
-      const userRole = 'restaurant_admin'; // or 'super_admin'
-      setIsSuperAdmin(userRole === 'super_admin');
 
-      if (userRole === 'super_admin') {
-        // TODO: Backend Integration - GET /api/admin/restaurants
-        // TODO: Backend Integration - GET /api/admin/analytics
-        console.log('Super admin - loading all restaurants and analytics');
-      } else {
-        // TODO: Backend Integration - GET /api/restaurant/branches
-        console.log('Restaurant admin - loading branches');
+      // Try to load admin analytics to determine if user is super admin
+      try {
+        console.log('[API] Requesting /api/admin/analytics');
+        const analyticsData = await authenticatedGet<Analytics>('/api/admin/analytics');
+        setAnalytics(analyticsData);
+        setIsSuperAdmin(true);
+
+        // Load all restaurants for super admin
+        console.log('[API] Requesting /api/admin/restaurants');
+        const restaurantsData = await authenticatedGet<Restaurant[]>('/api/admin/restaurants');
+        setRestaurants(restaurantsData || []);
+      } catch (adminErr: any) {
+        // Not a super admin or endpoint not available
+        if (adminErr?.message?.includes('403') || adminErr?.message?.includes('401')) {
+          setIsSuperAdmin(false);
+        }
+        console.log('Not super admin or admin endpoints unavailable:', adminErr?.message);
+
+        // Load branches for restaurant admin
+        try {
+          console.log('[API] Requesting /api/restaurant/branches');
+          const branchesData = await authenticatedGet<Branch[]>('/api/restaurant/branches');
+          setBranches(branchesData || []);
+        } catch (branchErr) {
+          console.warn('[API] Branches not available:', branchErr);
+          setBranches([]);
+        }
       }
-
-      // Simulate data for now
-      setRestaurants([]);
-      setBranches([]);
-      setAnalytics(null);
     } catch (error) {
       console.error('Error loading dashboard data:', error);
     } finally {

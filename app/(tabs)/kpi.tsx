@@ -16,6 +16,7 @@ import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles
 import { IconSymbol } from '@/components/IconSymbol';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { authenticatedGet } from '@/utils/api';
 
 interface KPIStatus {
   id: string;
@@ -65,45 +66,36 @@ export default function KPIScreen() {
     console.log('Loading KPI data...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/kpi/status for current week
-      // TODO: Backend Integration - GET /api/kpi/alerts for unresolved alerts
-      // TODO: Backend Integration - GET /api/cogs, /api/labor-cost, /api/waste for recent data
 
-      // Mock data
-      const mockKPI: KPIStatus = {
-        id: '1',
-        week_start_date: new Date(Date.now() - 7 * 86400000).toISOString(),
-        week_end_date: new Date().toISOString(),
-        food_cost_percent: 32.5,
-        labor_cost_percent: 28.3,
-        waste_percent: 4.2,
-        performance_score: 85.5,
-        status: 'Green',
-      };
+      // Fetch KPI status for current week
+      console.log('[API] Requesting /api/kpi/status');
+      try {
+        const kpiData = await authenticatedGet<KPIStatus>('/api/kpi/status');
+        setWeeklyKPI(kpiData);
+      } catch (err) {
+        console.warn('[API] KPI status not available:', err);
+      }
 
-      const mockAlerts: KPIAlert[] = [
-        {
-          id: '1',
-          kpi_type: 'FOOD_COST',
-          current_value: 32.5,
-          target_value: 30.0,
-          severity: 'Warning',
-          resolved: false,
-        },
-      ];
+      // Fetch KPI alerts
+      console.log('[API] Requesting /api/kpi/alerts');
+      try {
+        const alertsData = await authenticatedGet<KPIAlert[]>('/api/kpi/alerts');
+        setAlerts(alertsData || []);
+      } catch (err) {
+        console.warn('[API] KPI alerts not available:', err);
+        setAlerts([]);
+      }
 
-      const mockCostData: CostData[] = [
-        {
-          date: new Date().toISOString(),
-          total_cogs: 5420.00,
-          labor_cost: 4250.00,
-          waste_value: 680.00,
-        },
-      ];
+      // Fetch cost data (COGS + labor + waste)
+      console.log('[API] Requesting /api/cogs');
+      try {
+        const cogsData = await authenticatedGet<CostData[]>('/api/cogs');
+        setCostData(cogsData || []);
+      } catch (err) {
+        console.warn('[API] COGS data not available:', err);
+        setCostData([]);
+      }
 
-      setWeeklyKPI(mockKPI);
-      setAlerts(mockAlerts);
-      setCostData(mockCostData);
     } catch (error) {
       console.error('Error loading KPI data:', error);
     } finally {

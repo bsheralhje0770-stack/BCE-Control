@@ -16,6 +16,7 @@ import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles
 import { IconSymbol } from '@/components/IconSymbol';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { authenticatedGet } from '@/utils/api';
 
 interface SalesData {
   total_sales: number;
@@ -51,53 +52,37 @@ export default function SalesScreen() {
     console.log('Loading sales data...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/sales/aggregates with period=daily for today
-      // TODO: Backend Integration - GET /api/sales/aggregates with period=weekly for this week
-      // TODO: Backend Integration - GET /api/sales/aggregates with period=monthly for this month
 
-      // Mock data
-      const mockTodaySales: SalesData = {
-        total_sales: 15420.50,
-        discounts: 542.00,
-        taxes: 1234.50,
-        service_charges: 308.41,
-        payment_breakdown: {
-          cash: 5000,
-          card: 8000,
-          mobile: 2420.50,
-          other: 0,
-        },
-      };
+      // Fetch daily sales aggregates
+      console.log('[API] Requesting /api/sales/aggregates?period=daily');
+      try {
+        const dailyData = await authenticatedGet<SalesData>('/api/sales/aggregates?period=daily');
+        setTodaySales(dailyData);
+      } catch (err) {
+        console.warn('[API] Daily sales not available:', err);
+        setTodaySales(null);
+      }
 
-      const mockWeeklySales: SalesData = {
-        total_sales: 98750.25,
-        discounts: 3250.00,
-        taxes: 7900.00,
-        service_charges: 1975.00,
-        payment_breakdown: {
-          cash: 35000,
-          card: 50000,
-          mobile: 13750.25,
-          other: 0,
-        },
-      };
+      // Fetch weekly sales aggregates
+      console.log('[API] Requesting /api/sales/aggregates?period=weekly');
+      try {
+        const weeklyData = await authenticatedGet<SalesData>('/api/sales/aggregates?period=weekly');
+        setWeeklySales(weeklyData);
+      } catch (err) {
+        console.warn('[API] Weekly sales not available:', err);
+        setWeeklySales(null);
+      }
 
-      const mockMonthlySales: SalesData = {
-        total_sales: 425680.75,
-        discounts: 14250.00,
-        taxes: 34054.46,
-        service_charges: 8513.62,
-        payment_breakdown: {
-          cash: 150000,
-          card: 220000,
-          mobile: 55680.75,
-          other: 0,
-        },
-      };
+      // Fetch monthly sales aggregates
+      console.log('[API] Requesting /api/sales/aggregates?period=monthly');
+      try {
+        const monthlyData = await authenticatedGet<SalesData>('/api/sales/aggregates?period=monthly');
+        setMonthlySales(monthlyData);
+      } catch (err) {
+        console.warn('[API] Monthly sales not available:', err);
+        setMonthlySales(null);
+      }
 
-      setTodaySales(mockTodaySales);
-      setWeeklySales(mockWeeklySales);
-      setMonthlySales(mockMonthlySales);
     } catch (error) {
       console.error('Error loading sales data:', error);
     } finally {

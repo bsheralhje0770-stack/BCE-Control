@@ -1,8 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
-import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
-import { useLanguage } from '@/contexts/LanguageContext';
+import { authenticatedGet, authenticatedPost, authenticatedPut } from '@/utils/api';
 import {
   View,
   Text,
@@ -16,10 +14,12 @@ import {
   TextInput,
   Dimensions,
 } from 'react-native';
+import { useAuth } from '@/contexts/AuthContext';
+import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { Stack, useRouter } from 'expo-router';
 import { IconSymbol } from '@/components/IconSymbol';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { authenticatedGet, authenticatedPost, authenticatedPut } from '@/utils/api';
 
 interface GovernanceScore {
   gs_id: string;
@@ -81,7 +81,36 @@ interface InspectionPackLog {
   file_link: string;
 }
 
-const { width } = Dimensions.get('window');
+interface PatternInsight {
+  insight_id: string;
+  pattern_type: string;
+  description: string;
+  frequency_detected: number;
+  impact_level: string;
+  suggested_action: string;
+  detected_period: string;
+  created_at: string;
+}
+
+interface Recommendation {
+  rec_id: string;
+  source: string;
+  recommendation_text: string;
+  estimated_impact: string;
+  priority: string;
+  status: string;
+  created_at: string;
+  branch_id: string | null;
+}
+
+interface AIRiskPrediction {
+  prediction_id: string;
+  predicted_risk_level: string;
+  predicted_area: string;
+  probability_score: number;
+  prediction_period: string;
+  generated_at: string;
+}
 
 const styles = StyleSheet.create({
   container: {
@@ -91,21 +120,10 @@ const styles = StyleSheet.create({
     padding: spacing.md,
     paddingBottom: 100,
   },
-  header: {
-    marginBottom: spacing.lg,
-  },
-  title: {
-    fontSize: typography.sizes.xxl,
-    fontWeight: typography.weights.bold,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    fontSize: typography.sizes.md,
-    opacity: 0.7,
-  },
   card: {
+    backgroundColor: colors.surface,
     borderRadius: borderRadius.lg,
-    padding: spacing.lg,
+    padding: spacing.md,
     marginBottom: spacing.md,
   },
   cardHeader: {
@@ -116,11 +134,25 @@ const styles = StyleSheet.create({
   },
   cardTitle: {
     fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.bold,
+    color: colors.text,
   },
-  scoreContainer: {
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    marginVertical: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  label: {
+    fontSize: typography.sizes.md,
+    color: colors.textSecondary,
+  },
+  value: {
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semibold,
+    color: colors.text,
   },
   scoreCircle: {
     width: 120,
@@ -128,845 +160,553 @@ const styles = StyleSheet.create({
     borderRadius: 60,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 8,
+    alignSelf: 'center',
+    marginVertical: spacing.md,
   },
-  scoreValue: {
+  scoreText: {
     fontSize: 36,
     fontWeight: typography.weights.bold,
+    color: colors.white,
   },
-  scoreGrade: {
+  gradeText: {
     fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
+    color: colors.white,
     marginTop: spacing.xs,
   },
-  componentRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(128, 128, 128, 0.1)',
-  },
-  componentLabel: {
-    fontSize: typography.sizes.md,
-    flex: 1,
-  },
-  componentValue: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    marginLeft: spacing.sm,
-  },
-  componentBar: {
-    height: 6,
-    borderRadius: 3,
-    marginLeft: spacing.sm,
-    width: 60,
-  },
-  riskItem: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    borderLeftWidth: 4,
-  },
-  riskHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  riskBranch: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-  },
-  riskStatus: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  riskScore: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.bold,
-    marginBottom: spacing.xs,
-  },
-  riskDriver: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-  },
-  driverItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.sm,
-    borderRadius: borderRadius.sm,
-    marginBottom: spacing.xs,
-  },
-  driverText: {
-    fontSize: typography.sizes.sm,
-    marginLeft: spacing.xs,
-    flex: 1,
-  },
-  driverCount: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
-    marginLeft: spacing.sm,
-  },
-  auditModeCard: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    borderWidth: 2,
-  },
-  auditModeHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  auditModeTitle: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-  },
-  auditModeStatus: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  auditModePurpose: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-    marginBottom: spacing.xs,
-  },
-  auditModeDate: {
-    fontSize: typography.sizes.xs,
-    opacity: 0.6,
-  },
-  packLogItem: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  packLogLeft: {
-    flex: 1,
-  },
-  packLogDate: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    marginBottom: spacing.xs,
-  },
-  packLogCreator: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-  },
   button: {
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    backgroundColor: colors.primary,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
     borderRadius: borderRadius.md,
     alignItems: 'center',
     marginTop: spacing.sm,
   },
   buttonText: {
+    color: colors.white,
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
   },
-  actionButtons: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
+  secondaryButton: {
+    backgroundColor: colors.secondary,
   },
-  actionButton: {
+  dangerButton: {
+    backgroundColor: colors.error,
+  },
+  loadingContainer: {
     flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-    alignItems: 'center',
-  },
-  emptyState: {
-    padding: spacing.xl,
+    justifyContent: 'center',
     alignItems: 'center',
   },
   emptyText: {
     fontSize: typography.sizes.md,
-    opacity: 0.6,
+    color: colors.textSecondary,
     textAlign: 'center',
-    marginTop: spacing.sm,
+    marginVertical: spacing.lg,
   },
-  modalOverlay: {
+  modalContainer: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalContent: {
-    width: '90%',
+    backgroundColor: colors.surface,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
-    maxHeight: '80%',
+    width: Dimensions.get('window').width - 40,
+    maxHeight: Dimensions.get('window').height * 0.8,
   },
   modalTitle: {
     fontSize: typography.sizes.xl,
     fontWeight: typography.weights.bold,
+    color: colors.text,
     marginBottom: spacing.md,
   },
   input: {
-    borderWidth: 1,
+    backgroundColor: colors.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
+    fontSize: typography.sizes.md,
+    color: colors.text,
     marginBottom: spacing.md,
-    fontSize: typography.sizes.md,
+    borderWidth: 1,
+    borderColor: colors.border,
   },
-  label: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
+  insightCard: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
     marginBottom: spacing.sm,
+    borderLeftWidth: 4,
   },
-  loader: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  trendItem: {
+  insightHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(128, 128, 128, 0.1)',
+    marginBottom: spacing.xs,
   },
-  trendPeriod: {
+  insightType: {
     fontSize: typography.sizes.sm,
-    flex: 1,
-  },
-  trendScore: {
-    fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    marginHorizontal: spacing.md,
+    color: colors.text,
   },
-  trendGrade: {
+  insightDescription: {
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    marginBottom: spacing.xs,
+  },
+  insightAction: {
     fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
+    color: colors.textSecondary,
+    fontStyle: 'italic',
+  },
+  badge: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
+    alignSelf: 'flex-start',
+  },
+  badgeText: {
+    fontSize: typography.sizes.sm,
+    fontWeight: typography.weights.semibold,
+    color: colors.white,
+  },
+  copilotInput: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    minHeight: 80,
+    borderWidth: 1,
+    borderColor: colors.border,
+    marginBottom: spacing.md,
+  },
+  copilotResponse: {
+    backgroundColor: colors.background,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
+  copilotResponseText: {
+    fontSize: typography.sizes.md,
+    color: colors.text,
+    lineHeight: 22,
   },
 });
 
 export default function GovernanceDashboardScreen() {
   const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
   const { t } = useLanguage();
   const router = useRouter();
   const { user } = useAuth();
 
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [governanceScores, setGovernanceScores] = useState<GovernanceScore[]>([]);
+
+  // Existing state
+  const [governanceScore, setGovernanceScore] = useState<GovernanceScore | null>(null);
   const [governanceTrend, setGovernanceTrend] = useState<GovernanceScore[]>([]);
-  const [riskScores, setRiskScores] = useState<RiskScore[]>([]);
+  const [riskScore, setRiskScore] = useState<RiskScore | null>(null);
   const [riskHeatmap, setRiskHeatmap] = useState<RiskHeatmapItem[]>([]);
   const [auditMode, setAuditMode] = useState<AuditMode | null>(null);
-  const [packLogs, setPackLogs] = useState<InspectionPackLog[]>([]);
+  const [inspectionPacks, setInspectionPacks] = useState<InspectionPackLog[]>([]);
+
+  // New state for AI features
+  const [patternInsights, setPatternInsights] = useState<PatternInsight[]>([]);
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([]);
+  const [aiRiskPredictions, setAiRiskPredictions] = useState<AIRiskPrediction[]>([]);
+  const [copilotQuestion, setCopilotQuestion] = useState('');
+  const [copilotResponse, setCopilotResponse] = useState('');
+  const [copilotLoading, setCopilotLoading] = useState(false);
+
+  // Modals
   const [showCalculateModal, setShowCalculateModal] = useState(false);
   const [showAuditModal, setShowAuditModal] = useState(false);
-  const [calculatePeriod, setCalculatePeriod] = useState('');
-  const [auditPurpose, setAuditPurpose] = useState('HealthInspection');
-  const [generatingPack, setGeneratingPack] = useState(false);
-
-  const backgroundColor = isDark ? colors.dark.background : colors.light.background;
-  const textColor = isDark ? colors.dark.text : colors.light.text;
-  const cardColor = isDark ? colors.dark.card : colors.light.card;
+  const [calculateType, setCalculateType] = useState<'governance' | 'risk'>('governance');
 
   useEffect(() => {
     loadDashboardData();
   }, []);
 
   const loadDashboardData = async () => {
-    if (!user?.id) {
-      setLoading(false);
-      setRefreshing(false);
-      return;
-    }
-    const restaurantId = user.id;
+    if (!user?.id) return;
+
     try {
-      console.log('[API] Loading governance dashboard data for restaurant:', restaurantId);
+      setLoading(true);
+      console.log('Loading governance dashboard data...');
 
-      const [scoresData, trendData, riskData, heatmapData, auditData, logsData] = await Promise.all([
-        authenticatedGet<GovernanceScore[]>(`/api/governance/scores?restaurant_id=${restaurantId}&limit=1`),
-        authenticatedGet<GovernanceScore[]>(`/api/governance/trend?restaurant_id=${restaurantId}&periods=6`),
-        authenticatedGet<RiskScore[]>(`/api/risk/scores?restaurant_id=${restaurantId}&limit=5`),
-        authenticatedGet<RiskHeatmapItem[]>(`/api/risk/heatmap?restaurant_id=${restaurantId}`),
-        authenticatedGet<AuditMode>(`/api/audit-mode/status?restaurant_id=${restaurantId}`),
-        authenticatedGet<InspectionPackLog[]>(`/api/audit-mode/pack-logs?restaurant_id=${restaurantId}&limit=5`),
-      ]);
+      // Fetch governance scores
+      console.log('[API] Requesting /api/governance/scores?period=month');
+      try {
+        const govData = await authenticatedGet<{ scores: GovernanceScore[]; latest: GovernanceScore }>('/api/governance/scores?period=month');
+        if (govData?.latest) {
+          setGovernanceScore(govData.latest);
+        }
+        if (govData?.scores) {
+          setGovernanceTrend(govData.scores);
+        }
+      } catch (err) {
+        console.warn('[API] Governance scores not available:', err);
+      }
 
-      setGovernanceScores(Array.isArray(scoresData) ? scoresData : []);
-      setGovernanceTrend(Array.isArray(trendData) ? trendData : []);
-      setRiskScores(Array.isArray(riskData) ? riskData : []);
-      setRiskHeatmap(Array.isArray(heatmapData) ? heatmapData : []);
-      setAuditMode(auditData && typeof auditData === 'object' && !Array.isArray(auditData) ? auditData : null);
-      setPackLogs(Array.isArray(logsData) ? logsData : []);
+      // Fetch risk scores
+      console.log('[API] Requesting /api/risk/scores');
+      try {
+        const riskData = await authenticatedGet<{ scores: RiskScore[]; latest: RiskScore; heatmap: RiskHeatmapItem[] }>('/api/risk/scores');
+        if (riskData?.latest) {
+          setRiskScore(riskData.latest);
+        }
+        if (riskData?.heatmap) {
+          setRiskHeatmap(riskData.heatmap);
+        }
+      } catch (err) {
+        console.warn('[API] Risk scores not available:', err);
+      }
+
+      // Fetch audit mode status
+      console.log('[API] Requesting /api/audit-mode/status');
+      try {
+        const auditData = await authenticatedGet<AuditMode>('/api/audit-mode/status');
+        setAuditMode(auditData);
+      } catch (err) {
+        console.warn('[API] Audit mode status not available:', err);
+      }
+
+      // Fetch inspection packs
+      console.log('[API] Requesting /api/audit-mode/inspection-packs');
+      try {
+        const packsData = await authenticatedGet<InspectionPackLog[]>('/api/audit-mode/inspection-packs');
+        setInspectionPacks(packsData || []);
+      } catch (err) {
+        console.warn('[API] Inspection packs not available:', err);
+      }
+
+      // Fetch pattern insights (High impact)
+      console.log('[API] Requesting /api/patterns/insights?impact_level=High');
+      try {
+        const patternsData = await authenticatedGet<PatternInsight[]>('/api/patterns/insights?impact_level=High');
+        setPatternInsights(patternsData || []);
+      } catch (err) {
+        console.warn('[API] Pattern insights not available:', err);
+      }
+
+      // Fetch new recommendations
+      console.log('[API] Requesting /api/recommendations?status=New');
+      try {
+        const recsData = await authenticatedGet<Recommendation[]>('/api/recommendations?status=New');
+        setRecommendations(recsData || []);
+      } catch (err) {
+        console.warn('[API] Recommendations not available:', err);
+      }
+
+      // Fetch AI risk predictions
+      console.log('[API] Requesting /api/ai/risk-predictions');
+      try {
+        const predictionsData = await authenticatedGet<AIRiskPrediction[]>('/api/ai/risk-predictions');
+        setAiRiskPredictions(predictionsData || []);
+      } catch (err) {
+        console.warn('[API] AI risk predictions not available:', err);
+      }
+
+      console.log('Dashboard data loaded successfully');
     } catch (error) {
-      console.error('Error loading governance dashboard:', error);
+      console.error('Error loading dashboard data:', error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
-    loadDashboardData();
+    await loadDashboardData();
+    setRefreshing(false);
   };
 
-  const handleCalculateGovernance = async () => {
-    if (!user?.id) return;
-    try {
-      console.log('[API] Calculating governance score for period:', calculatePeriod);
-      await authenticatedPost('/api/governance/calculate', {
-        restaurant_id: user.id,
-        period: calculatePeriod,
-      });
-      setShowCalculateModal(false);
-      setCalculatePeriod('');
-      loadDashboardData();
-    } catch (error) {
-      console.error('Error calculating governance score:', error);
-    }
-  };
+  const handleCopilotQuery = async () => {
+    if (!copilotQuestion.trim() || !user?.id) return;
 
-  const handleCalculateRisk = async () => {
-    if (!user?.id) return;
     try {
-      console.log('[API] Calculating risk score for restaurant:', user.id);
-      await authenticatedPost('/api/risk/calculate', {
-        restaurant_id: user.id,
+      setCopilotLoading(true);
+      console.log('[API] Requesting POST /api/copilot/query');
+      const result = await authenticatedPost<{ query_id: string; question: string; response: string; context_json: any }>('/api/copilot/query', {
+        question: copilotQuestion,
       });
-      loadDashboardData();
+      setCopilotResponse(result.response);
+      console.log('Copilot query completed:', result.query_id);
     } catch (error) {
-      console.error('Error calculating risk score:', error);
-    }
-  };
-
-  const handleActivateAuditMode = async () => {
-    if (!user?.id) return;
-    try {
-      console.log('[API] Activating audit mode with purpose:', auditPurpose);
-      await authenticatedPut('/api/audit-mode/activate', {
-        restaurant_id: user.id,
-        purpose: auditPurpose,
-      });
-      setShowAuditModal(false);
-      loadDashboardData();
-    } catch (error) {
-      console.error('Error activating audit mode:', error);
-    }
-  };
-
-  const handleDeactivateAuditMode = async () => {
-    if (!user?.id) return;
-    try {
-      console.log('[API] Deactivating audit mode for restaurant:', user.id);
-      await authenticatedPut('/api/audit-mode/deactivate', {
-        restaurant_id: user.id,
-      });
-      loadDashboardData();
-    } catch (error) {
-      console.error('Error deactivating audit mode:', error);
-    }
-  };
-
-  const handleGenerateInspectionPack = async () => {
-    if (!user?.id) return;
-    try {
-      setGeneratingPack(true);
-      console.log('[API] Generating inspection pack for restaurant:', user.id);
-      const result = await authenticatedPost<{ pack_id: string; file_link: string; created_at: string }>('/api/audit-mode/generate-pack', {
-        restaurant_id: user.id,
-      });
-      console.log('[API] Inspection pack generated:', result.file_link);
-      loadDashboardData();
-    } catch (error) {
-      console.error('Error generating inspection pack:', error);
+      console.error('Error submitting copilot query:', error);
+      setCopilotResponse('Error processing your question. Please try again.');
     } finally {
-      setGeneratingPack(false);
+      setCopilotLoading(false);
+    }
+  };
+
+  const handleAcceptRecommendation = async (recId: string) => {
+    try {
+      console.log('[API] Requesting POST /api/recommendations/' + recId + '/accept');
+      const result = await authenticatedPost<{ recommendation: Recommendation; task_id: string }>(`/api/recommendations/${recId}/accept`, {});
+      console.log('Recommendation accepted and task created:', result.task_id);
+      await loadDashboardData();
+    } catch (error) {
+      console.error('Error accepting recommendation:', error);
+    }
+  };
+
+  const handleRejectRecommendation = async (recId: string) => {
+    try {
+      console.log('[API] Requesting POST /api/recommendations/' + recId + '/reject');
+      const result = await authenticatedPost<{ recommendation: Recommendation }>(`/api/recommendations/${recId}/reject`, {});
+      console.log('Recommendation rejected:', result.recommendation?.rec_id);
+      await loadDashboardData();
+    } catch (error) {
+      console.error('Error rejecting recommendation:', error);
+    }
+  };
+
+  const handleGenerateRiskPredictions = async () => {
+    try {
+      console.log('[API] Requesting POST /api/ai/risk-predictions/generate');
+      const result = await authenticatedPost<{ predictions_generated: number; predictions: AIRiskPrediction[] }>('/api/ai/risk-predictions/generate', {});
+      console.log('Risk predictions generated:', result.predictions_generated);
+      if (result.predictions) {
+        setAiRiskPredictions(result.predictions);
+      }
+    } catch (error) {
+      console.error('Error generating risk predictions:', error);
+    }
+  };
+
+  const handleScanPatterns = async () => {
+    try {
+      console.log('[API] Requesting POST /api/patterns/scan');
+      const result = await authenticatedPost<{ scanned: boolean; insights_generated: number }>('/api/patterns/scan', {});
+      console.log('Pattern scan completed, insights generated:', result.insights_generated);
+      // Reload pattern insights after scan
+      try {
+        const patternsData = await authenticatedGet<PatternInsight[]>('/api/patterns/insights?impact_level=High');
+        setPatternInsights(patternsData || []);
+      } catch (err) {
+        console.warn('[API] Could not reload pattern insights:', err);
+      }
+    } catch (error) {
+      console.error('Error scanning patterns:', error);
     }
   };
 
   const getGradeColor = (grade: string) => {
-    const gradeColors = {
-      A: '#10b981',
-      B: '#3b82f6',
-      C: '#f59e0b',
-      D: '#ef4444',
-    };
-    return gradeColors[grade as keyof typeof gradeColors] || '#6b7280';
+    const gradeValue = grade.toUpperCase();
+    if (gradeValue === 'A') return colors.success;
+    if (gradeValue === 'B') return colors.info;
+    if (gradeValue === 'C') return colors.warning;
+    return colors.error;
   };
 
   const getRiskStatusColor = (status: string) => {
-    const statusColors = {
-      Low: '#10b981',
-      Medium: '#f59e0b',
-      High: '#fb923c',
-      Critical: '#ef4444',
-    };
-    return statusColors[status as keyof typeof statusColors] || '#6b7280';
+    const statusValue = status.toLowerCase();
+    if (statusValue === 'low') return colors.success;
+    if (statusValue === 'medium') return colors.warning;
+    return colors.error;
+  };
+
+  const getImpactColor = (impact: string) => {
+    const impactValue = impact.toLowerCase();
+    if (impactValue === 'low') return colors.success;
+    if (impactValue === 'medium') return colors.warning;
+    return colors.error;
+  };
+
+  const getPriorityColor = (priority: string) => {
+    const priorityValue = priority.toLowerCase();
+    if (priorityValue === 'low') return colors.success;
+    if (priorityValue === 'medium') return colors.warning;
+    return colors.error;
   };
 
   const renderGovernanceScoreCard = () => {
-    const latestScore = governanceScores[0];
-    
-    if (!latestScore) {
-      return (
-        <View style={[styles.card, { backgroundColor: cardColor }]}>
-          <View style={styles.cardHeader}>
-            <Text style={[styles.cardTitle, { color: textColor }]}>Governance Score</Text>
-            <TouchableOpacity onPress={() => setShowCalculateModal(true)}>
-              <IconSymbol
-                ios_icon_name="arrow.clockwise.circle.fill"
-                android_material_icon_name="refresh"
-                size={28}
-                color={colors.primary}
-              />
-            </TouchableOpacity>
-          </View>
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="chart.bar.fill"
-              android_material_icon_name="bar-chart"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No governance score calculated yet
-            </Text>
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.primary }]}
-              onPress={() => setShowCalculateModal(true)}
-            >
-              <Text style={[styles.buttonText, { color: '#fff' }]}>Calculate Score</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      );
-    }
+    if (!governanceScore) return null;
 
-    const scoreText = latestScore.final_governance_score.toFixed(1);
-    const gradeText = latestScore.grade;
-    const periodText = latestScore.period;
-    const gradeColor = getGradeColor(latestScore.grade);
+    const scoreValue = governanceScore.final_governance_score.toFixed(1);
+    const gradeValue = governanceScore.grade;
 
     return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
+      <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Governance Score</Text>
-          <TouchableOpacity onPress={() => setShowCalculateModal(true)}>
-            <IconSymbol
-              ios_icon_name="arrow.clockwise.circle.fill"
-              android_material_icon_name="refresh"
-              size={28}
-              color={colors.primary}
-            />
+          <Text style={styles.cardTitle}>Governance Score</Text>
+          <TouchableOpacity onPress={() => router.push('/governance')}>
+            <IconSymbol ios_icon_name="chevron.right" android_material_icon_name="chevron-right" size={24} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
-        <View style={styles.scoreContainer}>
-          <View style={[styles.scoreCircle, { borderColor: gradeColor }]}>
-            <Text style={[styles.scoreValue, { color: gradeColor }]}>{scoreText}</Text>
-            <Text style={[styles.scoreGrade, { color: gradeColor }]}>Grade {gradeText}</Text>
-          </View>
-          <Text style={[styles.subtitle, { color: textColor, marginTop: spacing.md }]}>
-            Period: {periodText}
-          </Text>
+        <View style={[styles.scoreCircle, { backgroundColor: getGradeColor(gradeValue) }]}>
+          <Text style={styles.scoreText}>{scoreValue}</Text>
+          <Text style={styles.gradeText}>Grade {gradeValue}</Text>
         </View>
 
-        <View style={{ marginTop: spacing.md }}>
-          <View style={styles.componentRow}>
-            <Text style={[styles.componentLabel, { color: textColor }]}>QC Average (30%)</Text>
-            <Text style={[styles.componentValue, { color: textColor }]}>
-              {latestScore.qc_component.toFixed(1)}
-            </Text>
-            <View
-              style={[
-                styles.componentBar,
-                { backgroundColor: gradeColor, width: (latestScore.qc_component / 100) * 60 },
-              ]}
-            />
-          </View>
-
-          <View style={styles.componentRow}>
-            <Text style={[styles.componentLabel, { color: textColor }]}>KPI Performance (30%)</Text>
-            <Text style={[styles.componentValue, { color: textColor }]}>
-              {latestScore.kpi_component.toFixed(1)}
-            </Text>
-            <View
-              style={[
-                styles.componentBar,
-                { backgroundColor: gradeColor, width: (latestScore.kpi_component / 100) * 60 },
-              ]}
-            />
-          </View>
-
-          <View style={styles.componentRow}>
-            <Text style={[styles.componentLabel, { color: textColor }]}>Compliance (20%)</Text>
-            <Text style={[styles.componentValue, { color: textColor }]}>
-              {latestScore.compliance_component.toFixed(1)}
-            </Text>
-            <View
-              style={[
-                styles.componentBar,
-                { backgroundColor: gradeColor, width: (latestScore.compliance_component / 100) * 60 },
-              ]}
-            />
-          </View>
-
-          <View style={styles.componentRow}>
-            <Text style={[styles.componentLabel, { color: textColor }]}>Task On-Time (10%)</Text>
-            <Text style={[styles.componentValue, { color: textColor }]}>
-              {latestScore.task_component.toFixed(1)}
-            </Text>
-            <View
-              style={[
-                styles.componentBar,
-                { backgroundColor: gradeColor, width: (latestScore.task_component / 100) * 60 },
-              ]}
-            />
-          </View>
-
-          <View style={styles.componentRow}>
-            <Text style={[styles.componentLabel, { color: textColor }]}>Incident Resolution (10%)</Text>
-            <Text style={[styles.componentValue, { color: textColor }]}>
-              {latestScore.incident_component.toFixed(1)}
-            </Text>
-            <View
-              style={[
-                styles.componentBar,
-                { backgroundColor: gradeColor, width: (latestScore.incident_component / 100) * 60 },
-              ]}
-            />
-          </View>
+        <View style={styles.row}>
+          <Text style={styles.label}>QC Component</Text>
+          <Text style={styles.value}>{governanceScore.qc_component}%</Text>
         </View>
-      </View>
-    );
-  };
-
-  const renderGovernanceTrendCard = () => {
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Governance Trend</Text>
-          <IconSymbol
-            ios_icon_name="chart.line.uptrend.xyaxis"
-            android_material_icon_name="trending-up"
-            size={24}
-            color={colors.primary}
-          />
+        <View style={styles.row}>
+          <Text style={styles.label}>KPI Component</Text>
+          <Text style={styles.value}>{governanceScore.kpi_component}%</Text>
         </View>
-
-        {governanceTrend.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={[styles.emptyText, { color: textColor }]}>No trend data available</Text>
-          </View>
-        ) : (
-          governanceTrend.map((item, index) => {
-            const periodText = item.period;
-            const scoreText = item.final_governance_score.toFixed(1);
-            const gradeText = item.grade;
-            const gradeColor = getGradeColor(item.grade);
-
-            return (
-              <View key={index} style={styles.trendItem}>
-                <Text style={[styles.trendPeriod, { color: textColor }]}>{periodText}</Text>
-                <Text style={[styles.trendScore, { color: textColor }]}>{scoreText}</Text>
-                <Text style={[styles.trendGrade, { backgroundColor: gradeColor, color: '#fff' }]}>
-                  {gradeText}
-                </Text>
-              </View>
-            );
-          })
-        )}
+        <View style={styles.row}>
+          <Text style={styles.label}>Compliance</Text>
+          <Text style={styles.value}>{governanceScore.compliance_component}%</Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.label}>Task Completion</Text>
+          <Text style={styles.value}>{governanceScore.task_component}%</Text>
+        </View>
+        <View style={styles.row}>
+          <Text style={styles.label}>Incident Resolution</Text>
+          <Text style={styles.value}>{governanceScore.incident_component}%</Text>
+        </View>
       </View>
     );
   };
 
   const renderRiskScoreCard = () => {
-    const latestRisk = riskScores[0];
+    if (!riskScore) return null;
+
+    const scoreValue = riskScore.score;
+    const statusValue = riskScore.status;
 
     return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
+      <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Risk Assessment</Text>
-          <TouchableOpacity onPress={handleCalculateRisk}>
-            <IconSymbol
-              ios_icon_name="arrow.clockwise.circle.fill"
-              android_material_icon_name="refresh"
-              size={28}
-              color={colors.primary}
-            />
+          <Text style={styles.cardTitle}>Risk Score</Text>
+        </View>
+
+        <View style={[styles.scoreCircle, { backgroundColor: getRiskStatusColor(statusValue) }]}>
+          <Text style={styles.scoreText}>{scoreValue}</Text>
+          <Text style={styles.gradeText}>{statusValue} Risk</Text>
+        </View>
+
+        <Text style={[styles.label, { marginBottom: spacing.sm }]}>Top Risk Drivers:</Text>
+        {riskScore.drivers_json.map((driver, index) => (
+          <View key={index} style={[styles.insightCard, { borderLeftColor: getImpactColor(driver.severity) }]}>
+            <View style={styles.insightHeader}>
+              <Text style={styles.insightType}>{driver.type}</Text>
+              <View style={[styles.badge, { backgroundColor: getImpactColor(driver.severity) }]}>
+                <Text style={styles.badgeText}>{driver.severity}</Text>
+              </View>
+            </View>
+            <Text style={styles.insightDescription}>{driver.details}</Text>
+            <Text style={styles.insightAction}>Count: {driver.count}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  };
+
+  const renderPatternInsightsCard = () => {
+    return (
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardTitle}>Pattern Insights</Text>
+          <TouchableOpacity onPress={handleScanPatterns}>
+            <IconSymbol ios_icon_name="arrow.clockwise" android_material_icon_name="refresh" size={24} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
-        {!latestRisk ? (
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="exclamationmark.triangle.fill"
-              android_material_icon_name="warning"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No risk score calculated yet
-            </Text>
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.primary }]}
-              onPress={handleCalculateRisk}
-            >
-              <Text style={[styles.buttonText, { color: '#fff' }]}>Calculate Risk</Text>
-            </TouchableOpacity>
-          </View>
+        {patternInsights.length === 0 ? (
+          <Text style={styles.emptyText}>No patterns detected</Text>
         ) : (
-          <React.Fragment>
-            <View style={styles.scoreContainer}>
-              <View
-                style={[
-                  styles.scoreCircle,
-                  { borderColor: getRiskStatusColor(latestRisk.status) },
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.scoreValue,
-                    { color: getRiskStatusColor(latestRisk.status) },
-                  ]}
-                >
-                  {latestRisk.score.toFixed(0)}
-                </Text>
-                <Text
-                  style={[
-                    styles.scoreGrade,
-                    { color: getRiskStatusColor(latestRisk.status) },
-                  ]}
-                >
-                  {latestRisk.status}
-                </Text>
+          patternInsights.map((insight) => (
+            <View key={insight.insight_id} style={[styles.insightCard, { borderLeftColor: getImpactColor(insight.impact_level) }]}>
+              <View style={styles.insightHeader}>
+                <Text style={styles.insightType}>{insight.pattern_type}</Text>
+                <View style={[styles.badge, { backgroundColor: getImpactColor(insight.impact_level) }]}>
+                  <Text style={styles.badgeText}>{insight.impact_level}</Text>
+                </View>
               </View>
+              <Text style={styles.insightDescription}>{insight.description}</Text>
+              <Text style={styles.insightAction}>💡 {insight.suggested_action}</Text>
+              <Text style={[styles.label, { marginTop: spacing.xs }]}>
+                Detected: {insight.frequency_detected}x in {insight.detected_period}
+              </Text>
             </View>
-
-            <Text style={[styles.label, { color: textColor, marginTop: spacing.md }]}>
-              Risk Drivers:
-            </Text>
-            {latestRisk.drivers_json.map((driver, index) => {
-              const driverTypeText = driver.type.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-              const driverCountText = `${driver.count}`;
-              const driverDetailsText = driver.details;
-
-              return (
-                <View
-                  key={index}
-                  style={[
-                    styles.driverItem,
-                    { backgroundColor: isDark ? '#1f2937' : '#f3f4f6' },
-                  ]}
-                >
-                  <IconSymbol
-                    ios_icon_name="exclamationmark.circle.fill"
-                    android_material_icon_name="error"
-                    size={20}
-                    color={getRiskStatusColor(driver.severity)}
-                  />
-                  <Text style={[styles.driverText, { color: textColor }]}>
-                    {driverTypeText}
-                  </Text>
-                  <Text style={[styles.driverCount, { color: textColor }]}>
-                    {driverCountText}
-                  </Text>
-                </View>
-              );
-            })}
-          </React.Fragment>
+          ))
         )}
       </View>
     );
   };
 
-  const renderRiskHeatmapCard = () => {
+  const renderRecommendationsCard = () => {
+    const newRecommendations = recommendations.filter(r => r.status === 'New');
+
     return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
+      <View style={styles.card}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Risk Heatmap</Text>
-          <IconSymbol
-            ios_icon_name="map.fill"
-            android_material_icon_name="map"
-            size={24}
-            color={colors.primary}
-          />
+          <Text style={styles.cardTitle}>Recommendations</Text>
         </View>
 
-        {riskHeatmap.length === 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={[styles.emptyText, { color: textColor }]}>No heatmap data available</Text>
-          </View>
+        {newRecommendations.length === 0 ? (
+          <Text style={styles.emptyText}>No new recommendations</Text>
         ) : (
-          riskHeatmap.map((item, index) => {
-            const branchText = item.branch_name;
-            const scoreText = `${item.risk_score.toFixed(0)}`;
-            const statusText = item.status;
-            const driverText = item.top_driver;
-            const statusColor = getRiskStatusColor(item.status);
-
-            return (
-              <View
-                key={index}
-                style={[
-                  styles.riskItem,
-                  {
-                    backgroundColor: isDark ? '#1f2937' : '#f3f4f6',
-                    borderLeftColor: statusColor,
-                  },
-                ]}
-              >
-                <View style={styles.riskHeader}>
-                  <Text style={[styles.riskBranch, { color: textColor }]}>{branchText}</Text>
-                  <Text style={[styles.riskStatus, { backgroundColor: statusColor, color: '#fff' }]}>
-                    {statusText}
-                  </Text>
+          newRecommendations.map((rec) => (
+            <View key={rec.rec_id} style={[styles.insightCard, { borderLeftColor: getPriorityColor(rec.priority) }]}>
+              <View style={styles.insightHeader}>
+                <Text style={styles.insightType}>{rec.source}</Text>
+                <View style={[styles.badge, { backgroundColor: getPriorityColor(rec.priority) }]}>
+                  <Text style={styles.badgeText}>{rec.priority}</Text>
                 </View>
-                <Text style={[styles.riskScore, { color: textColor }]}>Risk Score: {scoreText}</Text>
-                <Text style={[styles.riskDriver, { color: textColor }]}>Top Driver: {driverText}</Text>
               </View>
-            );
-          })
-        )}
-      </View>
-    );
-  };
-
-  const renderAuditModeCard = () => {
-    const isActive = auditMode?.active || false;
-    const statusText = isActive ? 'Active' : 'Inactive';
-    const statusColor = isActive ? '#10b981' : '#6b7280';
-    const purposeText = auditMode?.purpose || 'N/A';
-    const activatedAtText = auditMode?.activated_at
-      ? new Date(auditMode.activated_at).toLocaleDateString()
-      : 'N/A';
-
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Audit Mode</Text>
-          <IconSymbol
-            ios_icon_name="doc.text.magnifyingglass"
-            android_material_icon_name="search"
-            size={24}
-            color={colors.primary}
-          />
-        </View>
-
-        <View style={[styles.auditModeCard, { backgroundColor: isDark ? '#1f2937' : '#f3f4f6', borderColor: statusColor }]}>
-          <View style={styles.auditModeHeader}>
-            <Text style={[styles.auditModeTitle, { color: textColor }]}>Status</Text>
-            <Text style={[styles.auditModeStatus, { backgroundColor: statusColor, color: '#fff' }]}>
-              {statusText}
-            </Text>
-          </View>
-          {isActive && (
-            <React.Fragment>
-              <Text style={[styles.auditModePurpose, { color: textColor }]}>
-                Purpose: {purposeText}
-              </Text>
-              <Text style={[styles.auditModeDate, { color: textColor }]}>
-                Activated: {activatedAtText}
-              </Text>
-            </React.Fragment>
-          )}
-        </View>
-
-        <View style={styles.actionButtons}>
-          {!isActive ? (
-            <TouchableOpacity
-              style={[styles.actionButton, { backgroundColor: colors.primary }]}
-              onPress={() => setShowAuditModal(true)}
-            >
-              <Text style={[styles.buttonText, { color: '#fff' }]}>Activate Audit Mode</Text>
-            </TouchableOpacity>
-          ) : (
-            <React.Fragment>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: '#ef4444' }]}
-                onPress={handleDeactivateAuditMode}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Deactivate</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: '#10b981' }]}
-                onPress={handleGenerateInspectionPack}
-                disabled={generatingPack}
-              >
-                {generatingPack ? (
-                  <ActivityIndicator color="#fff" />
-                ) : (
-                  <Text style={[styles.buttonText, { color: '#fff' }]}>Generate Pack</Text>
-                )}
-              </TouchableOpacity>
-            </React.Fragment>
-          )}
-        </View>
-      </View>
-    );
-  };
-
-  const renderInspectionPackLogsCard = () => {
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Inspection Pack History</Text>
-          <IconSymbol
-            ios_icon_name="doc.on.doc.fill"
-            android_material_icon_name="content-copy"
-            size={24}
-            color={colors.primary}
-          />
-        </View>
-
-        {packLogs.length === 0 ? (
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="doc.fill"
-              android_material_icon_name="description"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No inspection packs generated yet
-            </Text>
-          </View>
-        ) : (
-          packLogs.map((log) => {
-            const dateText = new Date(log.created_at).toLocaleDateString();
-            const creatorText = `Created by ${log.created_by_name}`;
-
-            return (
-              <View
-                key={log.pack_id}
-                style={[styles.packLogItem, { backgroundColor: isDark ? '#1f2937' : '#f3f4f6' }]}
-              >
-                <View style={styles.packLogLeft}>
-                  <Text style={[styles.packLogDate, { color: textColor }]}>{dateText}</Text>
-                  <Text style={[styles.packLogCreator, { color: textColor }]}>{creatorText}</Text>
-                </View>
-                <TouchableOpacity onPress={() => console.log('Download pack:', log.file_link)}>
-                  <IconSymbol
-                    ios_icon_name="arrow.down.circle.fill"
-                    android_material_icon_name="download"
-                    size={28}
-                    color={colors.primary}
-                  />
+              <Text style={styles.insightDescription}>{rec.recommendation_text}</Text>
+              <Text style={styles.insightAction}>Impact: {rec.estimated_impact}</Text>
+              
+              <View style={{ flexDirection: 'row', marginTop: spacing.sm, gap: spacing.sm }}>
+                <TouchableOpacity 
+                  style={[styles.button, { flex: 1 }]} 
+                  onPress={() => handleAcceptRecommendation(rec.rec_id)}
+                >
+                  <Text style={styles.buttonText}>Accept & Create Task</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={[styles.button, styles.dangerButton, { flex: 1 }]} 
+                  onPress={() => handleRejectRecommendation(rec.rec_id)}
+                >
+                  <Text style={styles.buttonText}>Reject</Text>
                 </TouchableOpacity>
               </View>
+            </View>
+          ))
+        )}
+      </View>
+    );
+  };
+
+  const renderAIRiskForecastCard = () => {
+    return (
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardTitle}>AI Risk Forecast</Text>
+          <TouchableOpacity onPress={handleGenerateRiskPredictions}>
+            <IconSymbol ios_icon_name="wand.and.stars" android_material_icon_name="auto-awesome" size={24} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
+
+        {aiRiskPredictions.length === 0 ? (
+          <Text style={styles.emptyText}>No risk predictions available</Text>
+        ) : (
+          aiRiskPredictions.map((prediction) => {
+            const probabilityPercent = (prediction.probability_score * 100).toFixed(0);
+            
+            return (
+              <View key={prediction.prediction_id} style={[styles.insightCard, { borderLeftColor: getRiskStatusColor(prediction.predicted_risk_level) }]}>
+                <View style={styles.insightHeader}>
+                  <Text style={styles.insightType}>{prediction.predicted_area} Risk</Text>
+                  <View style={[styles.badge, { backgroundColor: getRiskStatusColor(prediction.predicted_risk_level) }]}>
+                    <Text style={styles.badgeText}>{prediction.predicted_risk_level}</Text>
+                  </View>
+                </View>
+                <Text style={styles.insightDescription}>
+                  {probabilityPercent}% probability of {prediction.predicted_risk_level.toLowerCase()} risk in {prediction.predicted_area}
+                </Text>
+                <Text style={styles.insightAction}>Period: {prediction.prediction_period}</Text>
+              </View>
             );
           })
         )}
@@ -974,123 +714,58 @@ export default function GovernanceDashboardScreen() {
     );
   };
 
-  const renderCalculateModal = () => {
+  const renderCopilotCard = () => {
     return (
-      <Modal
-        visible={showCalculateModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowCalculateModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: cardColor }]}>
-            <Text style={[styles.modalTitle, { color: textColor }]}>
-              Calculate Governance Score
-            </Text>
-
-            <Text style={[styles.label, { color: textColor }]}>
-              Period (e.g., 2024-W23 for week, 2024-06 for month):
-            </Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: backgroundColor,
-                  color: textColor,
-                  borderColor: isDark ? '#374151' : '#d1d5db',
-                },
-              ]}
-              placeholder="2024-W23 or 2024-06"
-              placeholderTextColor={isDark ? '#6b7280' : '#9ca3af'}
-              value={calculatePeriod}
-              onChangeText={setCalculatePeriod}
-            />
-
-            <View style={styles.actionButtons}>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: '#6b7280' }]}
-                onPress={() => setShowCalculateModal(false)}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: colors.primary }]}
-                onPress={handleCalculateGovernance}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Calculate</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Text style={styles.cardTitle}>BCE Copilot</Text>
+          <IconSymbol ios_icon_name="sparkles" android_material_icon_name="auto-awesome" size={24} color={colors.primary} />
         </View>
-      </Modal>
-    );
-  };
 
-  const renderAuditModal = () => {
-    return (
-      <Modal
-        visible={showAuditModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowAuditModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: cardColor }]}>
-            <Text style={[styles.modalTitle, { color: textColor }]}>Activate Audit Mode</Text>
+        <Text style={[styles.label, { marginBottom: spacing.sm }]}>Ask me anything about your operations:</Text>
+        
+        <TextInput
+          style={styles.copilotInput}
+          placeholder="e.g., Why did FoodCost increase this week?"
+          placeholderTextColor={colors.textSecondary}
+          value={copilotQuestion}
+          onChangeText={setCopilotQuestion}
+          multiline
+        />
 
-            <Text style={[styles.label, { color: textColor }]}>Purpose:</Text>
-            <View style={{ flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md }}>
-              <TouchableOpacity
-                style={[
-                  styles.actionButton,
-                  {
-                    backgroundColor:
-                      auditPurpose === 'HealthInspection' ? colors.primary : '#6b7280',
-                  },
-                ]}
-                onPress={() => setAuditPurpose('HealthInspection')}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Health Inspection</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[
-                  styles.actionButton,
-                  {
-                    backgroundColor:
-                      auditPurpose === 'InternalAudit' ? colors.primary : '#6b7280',
-                  },
-                ]}
-                onPress={() => setAuditPurpose('InternalAudit')}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Internal Audit</Text>
-              </TouchableOpacity>
-            </View>
+        <TouchableOpacity 
+          style={styles.button} 
+          onPress={handleCopilotQuery}
+          disabled={copilotLoading || !copilotQuestion.trim()}
+        >
+          {copilotLoading ? (
+            <ActivityIndicator color={colors.white} />
+          ) : (
+            <Text style={styles.buttonText}>Ask Copilot</Text>
+          )}
+        </TouchableOpacity>
 
-            <View style={styles.actionButtons}>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: '#6b7280' }]}
-                onPress={() => setShowAuditModal(false)}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.actionButton, { backgroundColor: colors.primary }]}
-                onPress={handleActivateAuditMode}
-              >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Activate</Text>
-              </TouchableOpacity>
-            </View>
+        {copilotResponse ? (
+          <View style={styles.copilotResponse}>
+            <Text style={styles.copilotResponseText}>{copilotResponse}</Text>
           </View>
-        </View>
-      </Modal>
+        ) : null}
+
+        <TouchableOpacity 
+          style={[styles.button, styles.secondaryButton, { marginTop: spacing.sm }]} 
+          onPress={() => router.push('/copilot-history')}
+        >
+          <Text style={styles.buttonText}>View Query History</Text>
+        </TouchableOpacity>
+      </View>
     );
   };
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
         <Stack.Screen options={{ title: 'Governance Dashboard', headerShown: true }} />
-        <View style={styles.loader}>
+        <View style={styles.loadingContainer}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       </SafeAreaView>
@@ -1098,30 +773,21 @@ export default function GovernanceDashboardScreen() {
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ title: 'Governance Dashboard', headerShown: true }} />
+      
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: textColor }]}>Governance Dashboard</Text>
-          <Text style={[styles.subtitle, { color: textColor }]}>
-            Score trends, risk assessment, and audit mode
-          </Text>
-        </View>
-
         {renderGovernanceScoreCard()}
-        {renderGovernanceTrendCard()}
         {renderRiskScoreCard()}
-        {renderRiskHeatmapCard()}
-        {renderAuditModeCard()}
-        {renderInspectionPackLogsCard()}
+        {renderPatternInsightsCard()}
+        {renderRecommendationsCard()}
+        {renderAIRiskForecastCard()}
+        {renderCopilotCard()}
       </ScrollView>
-
-      {renderCalculateModal()}
-      {renderAuditModal()}
     </SafeAreaView>
   );
 }

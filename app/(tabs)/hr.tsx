@@ -16,6 +16,7 @@ import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles
 import { IconSymbol } from '@/components/IconSymbol';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { authenticatedGet } from '@/utils/api';
 
 interface Employee {
   id: string;
@@ -65,37 +66,39 @@ export default function HRScreen() {
     console.log('Loading HR data...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/employees for employee list
-      // TODO: Backend Integration - GET /api/attendance for today's attendance summary
-      // TODO: Backend Integration - GET /api/warnings for recent warnings
 
-      // Mock data
-      const mockEmployees: Employee[] = [
-        { id: '1', full_name: 'John Doe', position: 'Chef', status: 'Active' },
-        { id: '2', full_name: 'Jane Smith', position: 'Server', status: 'Active' },
-        { id: '3', full_name: 'Mike Johnson', position: 'Manager', status: 'Active' },
-      ];
+      // Fetch employees
+      console.log('[API] Requesting /api/employees');
+      try {
+        const employeesData = await authenticatedGet<Employee[]>('/api/employees');
+        setEmployees(employeesData || []);
+      } catch (err) {
+        console.warn('[API] Employees not available:', err);
+        setEmployees([]);
+      }
 
-      const mockAttendance: AttendanceSummary = {
-        present: 15,
-        absent: 2,
-        late: 3,
-        total: 20,
-      };
+      // Fetch today's attendance summary
+      const today = new Date().toISOString().split('T')[0];
+      console.log('[API] Requesting /api/attendance?date=' + today);
+      try {
+        const attendanceData = await authenticatedGet<AttendanceSummary>(`/api/attendance?date=${today}`);
+        if (attendanceData) {
+          setAttendanceSummary(attendanceData);
+        }
+      } catch (err) {
+        console.warn('[API] Attendance not available:', err);
+      }
 
-      const mockWarnings: Warning[] = [
-        {
-          id: '1',
-          employee_id: '2',
-          reason: 'Late arrival',
-          level: '1',
-          issued_at: new Date().toISOString(),
-        },
-      ];
+      // Fetch recent warnings
+      console.log('[API] Requesting /api/warnings');
+      try {
+        const warningsData = await authenticatedGet<Warning[]>('/api/warnings');
+        setRecentWarnings(warningsData || []);
+      } catch (err) {
+        console.warn('[API] Warnings not available:', err);
+        setRecentWarnings([]);
+      }
 
-      setEmployees(mockEmployees);
-      setAttendanceSummary(mockAttendance);
-      setRecentWarnings(mockWarnings);
     } catch (error) {
       console.error('Error loading HR data:', error);
     } finally {

@@ -11,6 +11,7 @@ import {
   RefreshControl,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet, authenticatedPost, authenticatedDelete } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
@@ -45,47 +46,12 @@ export default function EscalationPoliciesScreen() {
     console.log('Loading escalation policies...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/escalation-policies
-      
-      // Mock data for now
-      const mockPolicies: EscalationPolicy[] = [
-        {
-          policy_id: '1',
-          applies_to: 'Task',
-          level1_hours: 24,
-          level2_hours: 48,
-          level3_hours: 72,
-          level4_hours: 96,
-        },
-        {
-          policy_id: '2',
-          applies_to: 'Incident',
-          level1_hours: 24,
-          level2_hours: 48,
-          level3_hours: 72,
-          level4_hours: 96,
-        },
-        {
-          policy_id: '3',
-          applies_to: 'CAPA',
-          level1_hours: 24,
-          level2_hours: 48,
-          level3_hours: 72,
-          level4_hours: 96,
-        },
-        {
-          policy_id: '4',
-          applies_to: 'Compliance',
-          level1_hours: 12,
-          level2_hours: 24,
-          level3_hours: 48,
-          level4_hours: 72,
-        },
-      ];
-
-      setPolicies(mockPolicies);
+      console.log('[API] Requesting /api/escalation-policies');
+      const policiesData = await authenticatedGet<EscalationPolicy[]>('/api/escalation-policies');
+      setPolicies(policiesData || []);
     } catch (error) {
-      console.error('Error loading escalation policies:', error);
+      console.warn('[API] Escalation policies not available:', error);
+      setPolicies([]);
     } finally {
       setLoading(false);
     }
@@ -98,15 +64,25 @@ export default function EscalationPoliciesScreen() {
   };
 
   const handleCreateDefaultPolicy = async () => {
-    console.log('Creating default escalation policy...');
-    // TODO: Backend Integration - POST /api/escalation-policies/default
-    await loadPoliciesData();
+    try {
+      console.log('[API] Requesting POST /api/escalation-policies/default');
+      await authenticatedPost('/api/escalation-policies/default', {});
+      console.log('Default escalation policy created');
+      await loadPoliciesData();
+    } catch (error) {
+      console.error('Error creating default policy:', error);
+    }
   };
 
   const handleDeletePolicy = async (policyId: string) => {
-    console.log('Deleting policy:', policyId);
-    // TODO: Backend Integration - DELETE /api/escalation-policies/:id
-    await loadPoliciesData();
+    try {
+      console.log('[API] Requesting DELETE /api/escalation-policies/' + policyId);
+      await authenticatedDelete(`/api/escalation-policies/${policyId}`);
+      console.log('Policy deleted:', policyId);
+      await loadPoliciesData();
+    } catch (error) {
+      console.error('Error deleting policy:', error);
+    }
   };
 
   const getAppliesIcon = (appliesTo: string) => {

@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet, authenticatedPost, authenticatedPut, authenticatedDelete } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import {
   View,
@@ -208,39 +209,26 @@ export default function POSConnectorScreen() {
     try {
       setLoading(true);
       console.log('Loading POS Connector data...');
-      
-      // TODO: Backend Integration - GET /api/pos/connections?restaurantId=X
-      const mockConnections: POSConnection[] = [
-        {
-          pos_id: '1',
-          branch_id: 'branch-1',
-          provider_name: 'Square',
-          mode: 'API',
-          sync_status: 'Active',
-          last_sync: new Date().toISOString(),
-        },
-        {
-          pos_id: '2',
-          branch_id: 'branch-2',
-          provider_name: 'Toast',
-          mode: 'Webhook',
-          sync_status: 'Active',
-          last_sync: new Date(Date.now() - 3600000).toISOString(),
-        },
-      ];
-      setConnections(mockConnections);
 
-      // TODO: Backend Integration - GET /api/pos/errors?resolved=false
-      const mockErrors: POSError[] = [
-        {
-          error_id: '1',
-          error_type: 'Sync Failed',
-          error_message: 'Connection timeout while syncing orders from Square POS',
-          occurred_at: new Date().toISOString(),
-          resolved: false,
-        },
-      ];
-      setErrors(mockErrors);
+      // Fetch POS connections
+      console.log('[API] Requesting /api/pos/connections');
+      try {
+        const connectionsData = await authenticatedGet<POSConnection[]>('/api/pos/connections');
+        setConnections(connectionsData || []);
+      } catch (err) {
+        console.warn('[API] POS connections not available:', err);
+        setConnections([]);
+      }
+
+      // Fetch POS errors
+      console.log('[API] Requesting /api/pos/errors?resolved=false');
+      try {
+        const errorsData = await authenticatedGet<POSError[]>('/api/pos/errors?resolved=false');
+        setErrors(errorsData || []);
+      } catch (err) {
+        console.warn('[API] POS errors not available:', err);
+        setErrors([]);
+      }
 
     } catch (error) {
       console.error('Error loading POS data:', error);
@@ -256,25 +244,49 @@ export default function POSConnectorScreen() {
   };
 
   const handleSync = async (posId: string, preview: boolean = false) => {
-    console.log('Syncing POS:', posId, 'Preview:', preview);
-    // TODO: Backend Integration - POST /api/pos/sync/:id with { preview }
+    try {
+      console.log('[API] Requesting POST /api/pos/sync/' + posId);
+      await authenticatedPost(`/api/pos/sync/${posId}`, { preview });
+      console.log('POS sync triggered:', posId, 'Preview:', preview);
+      await loadPOSData();
+    } catch (error) {
+      console.error('Error syncing POS:', error);
+    }
   };
 
   const handleAddConnection = async () => {
-    console.log('Adding POS connection:', newConnection);
-    // TODO: Backend Integration - POST /api/pos/connections with connection data
-    setShowAddModal(false);
-    setNewConnection({ provider_name: '', mode: 'API', branch_id: '' });
+    try {
+      console.log('[API] Requesting POST /api/pos/connections');
+      await authenticatedPost('/api/pos/connections', newConnection);
+      console.log('POS connection added:', newConnection.provider_name);
+      setShowAddModal(false);
+      setNewConnection({ provider_name: '', mode: 'API', branch_id: '' });
+      await loadPOSData();
+    } catch (error) {
+      console.error('Error adding POS connection:', error);
+    }
   };
 
   const handleDeleteConnection = async (posId: string) => {
-    console.log('Deleting POS connection:', posId);
-    // TODO: Backend Integration - DELETE /api/pos/connections/:id
+    try {
+      console.log('[API] Requesting DELETE /api/pos/connections/' + posId);
+      await authenticatedDelete(`/api/pos/connections/${posId}`);
+      console.log('POS connection deleted:', posId);
+      await loadPOSData();
+    } catch (error) {
+      console.error('Error deleting POS connection:', error);
+    }
   };
 
   const handleResolveError = async (errorId: string) => {
-    console.log('Resolving error:', errorId);
-    // TODO: Backend Integration - PUT /api/pos/errors/:id/resolve
+    try {
+      console.log('[API] Requesting PUT /api/pos/errors/' + errorId + '/resolve');
+      await authenticatedPut(`/api/pos/errors/${errorId}/resolve`, {});
+      console.log('POS error resolved:', errorId);
+      await loadPOSData();
+    } catch (error) {
+      console.error('Error resolving POS error:', error);
+    }
   };
 
   const getStatusColor = (status: string) => {

@@ -14,6 +14,7 @@ import {
   Switch,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet, authenticatedPut, authenticatedPost, authenticatedDelete } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
@@ -49,55 +50,12 @@ export default function AutomationRulesScreen() {
     console.log('Loading automation rules...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/automation-rules
-      
-      // Mock data for now
-      const mockRules: AutomationRule[] = [
-        {
-          rule_id: '1',
-          name: 'Food Cost Alert',
-          enabled: true,
-          trigger_event: 'KPI_UPDATE',
-          severity: 'High',
-          created_at: new Date().toISOString(),
-        },
-        {
-          rule_id: '2',
-          name: 'QC Score Below Target',
-          enabled: true,
-          trigger_event: 'QC_AUDIT_SUBMIT',
-          severity: 'High',
-          created_at: new Date().toISOString(),
-        },
-        {
-          rule_id: '3',
-          name: 'Missing Checklist',
-          enabled: true,
-          trigger_event: 'CHECKLIST_MISSING',
-          severity: 'Warning',
-          created_at: new Date().toISOString(),
-        },
-        {
-          rule_id: '4',
-          name: 'Temperature Violation',
-          enabled: true,
-          trigger_event: 'TEMP_VIOLATION',
-          severity: 'Critical',
-          created_at: new Date().toISOString(),
-        },
-        {
-          rule_id: '5',
-          name: 'POS Sync Failure',
-          enabled: true,
-          trigger_event: 'POS_SYNC_FAIL',
-          severity: 'Warning',
-          created_at: new Date().toISOString(),
-        },
-      ];
-
-      setRules(mockRules);
+      console.log('[API] Requesting /api/automation-rules');
+      const rulesData = await authenticatedGet<AutomationRule[]>('/api/automation-rules');
+      setRules(rulesData || []);
     } catch (error) {
-      console.error('Error loading automation rules:', error);
+      console.warn('[API] Automation rules not available:', error);
+      setRules([]);
     } finally {
       setLoading(false);
     }
@@ -110,21 +68,36 @@ export default function AutomationRulesScreen() {
   };
 
   const handleToggleRule = async (ruleId: string, enabled: boolean) => {
-    console.log('Toggling rule:', ruleId, enabled);
-    // TODO: Backend Integration - PUT /api/automation-rules/:id with { enabled }
-    await loadRulesData();
+    try {
+      console.log('[API] Requesting PUT /api/automation-rules/' + ruleId);
+      await authenticatedPut(`/api/automation-rules/${ruleId}`, { enabled });
+      console.log('Rule toggled:', ruleId, enabled);
+      await loadRulesData();
+    } catch (error) {
+      console.error('Error toggling rule:', error);
+    }
   };
 
   const handleDeleteRule = async (ruleId: string) => {
-    console.log('Deleting rule:', ruleId);
-    // TODO: Backend Integration - DELETE /api/automation-rules/:id
-    await loadRulesData();
+    try {
+      console.log('[API] Requesting DELETE /api/automation-rules/' + ruleId);
+      await authenticatedDelete(`/api/automation-rules/${ruleId}`);
+      console.log('Rule deleted:', ruleId);
+      await loadRulesData();
+    } catch (error) {
+      console.error('Error deleting rule:', error);
+    }
   };
 
   const handleCreateDefaultRules = async () => {
-    console.log('Creating default rules...');
-    // TODO: Backend Integration - POST /api/automation-rules/default
-    await loadRulesData();
+    try {
+      console.log('[API] Requesting POST /api/automation-rules/default');
+      await authenticatedPost('/api/automation-rules/default', {});
+      console.log('Default rules created');
+      await loadRulesData();
+    } catch (error) {
+      console.error('Error creating default rules:', error);
+    }
   };
 
   const getSeverityColor = (severity: string) => {

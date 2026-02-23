@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useRouter } from 'expo-router';
+import { authenticatedGet } from '@/utils/api';
 import {
   View,
   Text,
@@ -62,61 +63,50 @@ const QualityScreen = () => {
   const loadQualityData = async () => {
     try {
       console.log('Loading quality control data...');
-      // TODO: Backend Integration - GET /api/qc/audits → [{ audit_id, branch_id, date, audit_type, final_score, grade, critical_violation, auditor_name }]
-      // TODO: Backend Integration - GET /api/qc/audits/trends → [{ date, avg_score, grade_distribution }]
-      // TODO: Backend Integration - GET /api/qc/audits/violations → [{ branch_id, violation_count, last_violation_date }]
-      // TODO: Backend Integration - GET /api/quality/dashboard → { qc_trend, repeated_violations, compliance_rate, open_incidents, critical_alerts }
 
-      // Mock data for now
-      setAudits([
-        {
-          audit_id: '1',
-          branch_id: 'branch-1',
-          date: '2024-01-15',
-          audit_type: 'Daily',
-          final_score: 92,
-          grade: 'A',
-          critical_violation: false,
-          auditor_name: 'John Doe',
-        },
-        {
-          audit_id: '2',
-          branch_id: 'branch-1',
-          date: '2024-01-14',
-          audit_type: 'Weekly',
-          final_score: 78,
-          grade: 'B',
-          critical_violation: false,
-          auditor_name: 'Jane Smith',
-        },
-        {
-          audit_id: '3',
-          branch_id: 'branch-2',
-          date: '2024-01-13',
-          audit_type: 'Surprise',
-          final_score: 55,
-          grade: 'D',
-          critical_violation: true,
-          auditor_name: 'Mike Johnson',
-        },
-      ]);
+      // Fetch QC audits
+      console.log('[API] Requesting /api/qc/audits');
+      try {
+        const auditsData = await authenticatedGet<QCAudit[]>('/api/qc/audits');
+        setAudits(auditsData || []);
+      } catch (err) {
+        console.warn('[API] QC audits not available:', err);
+        setAudits([]);
+      }
 
-      setTrends([
-        { date: '2024-01-10', avg_score: 85 },
-        { date: '2024-01-11', avg_score: 88 },
-        { date: '2024-01-12', avg_score: 82 },
-        { date: '2024-01-13', avg_score: 79 },
-        { date: '2024-01-14', avg_score: 86 },
-        { date: '2024-01-15', avg_score: 92 },
-      ]);
+      // Fetch QC trends
+      console.log('[API] Requesting /api/qc/audits/trends');
+      try {
+        const trendsData = await authenticatedGet<QCTrend[]>('/api/qc/audits/trends');
+        setTrends(trendsData || []);
+      } catch (err) {
+        console.warn('[API] QC trends not available:', err);
+        setTrends([]);
+      }
 
-      setViolations([
-        { branch_id: 'branch-2', violation_count: 3, last_violation_date: '2024-01-13' },
-      ]);
+      // Fetch violations
+      console.log('[API] Requesting /api/qc/audits/violations');
+      try {
+        const violationsData = await authenticatedGet<Violation[]>('/api/qc/audits/violations');
+        setViolations(violationsData || []);
+      } catch (err) {
+        console.warn('[API] QC violations not available:', err);
+        setViolations([]);
+      }
 
-      setComplianceRate(87.5);
-      setOpenIncidents(5);
-      setCriticalAlerts(2);
+      // Fetch quality dashboard summary
+      console.log('[API] Requesting /api/quality/dashboard');
+      try {
+        const dashboardData = await authenticatedGet<{ compliance_rate: number; open_incidents: number; critical_alerts: number }>('/api/quality/dashboard');
+        if (dashboardData) {
+          setComplianceRate(dashboardData.compliance_rate || 0);
+          setOpenIncidents(dashboardData.open_incidents || 0);
+          setCriticalAlerts(dashboardData.critical_alerts || 0);
+        }
+      } catch (err) {
+        console.warn('[API] Quality dashboard not available:', err);
+      }
+
     } catch (error) {
       console.error('Error loading quality data:', error);
     } finally {

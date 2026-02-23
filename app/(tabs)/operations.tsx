@@ -16,6 +16,7 @@ import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles
 import { IconSymbol } from '@/components/IconSymbol';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { authenticatedGet } from '@/utils/api';
 
 interface Operation {
   id: string;
@@ -64,39 +65,30 @@ export default function OperationsScreen() {
     console.log('Loading operations data...');
     try {
       setLoading(true);
-      // TODO: Backend Integration - GET /api/operations with query params for today's date
-      // TODO: Backend Integration - GET /api/operations/alerts for pending alerts
-      
-      // Mock data for now
-      const mockOperations: Operation[] = [
-        {
-          id: '1',
-          date: new Date().toISOString(),
-          shift: 'AM',
-          opening_checklist: [
-            { item_name: 'Check equipment', status: 'Done', note: 'All good' },
-            { item_name: 'Verify inventory', status: 'Done' },
-          ],
-          midshift_checklist: [],
-          closing_checklist: [],
-          manager_note: 'Smooth opening',
-          submitted_at: new Date().toISOString(),
-        },
-      ];
 
-      const mockAlerts: Alert[] = [
-        {
-          id: '1',
-          alert_type: 'CHECKLIST_NOT_SUBMITTED',
-          shift: 'PM',
-          date: new Date(Date.now() - 86400000).toISOString(),
-          resolved: false,
-        },
-      ];
+      // Fetch today's operations
+      const today = new Date().toISOString().split('T')[0];
+      console.log('[API] Requesting /api/operations?date=' + today);
+      try {
+        const opsData = await authenticatedGet<Operation[]>(`/api/operations?date=${today}`);
+        setOperations(opsData || []);
+        setTodayOperation(opsData && opsData.length > 0 ? opsData[0] : null);
+      } catch (err) {
+        console.warn('[API] Operations not available:', err);
+        setOperations([]);
+        setTodayOperation(null);
+      }
 
-      setOperations(mockOperations);
-      setAlerts(mockAlerts);
-      setTodayOperation(mockOperations[0] || null);
+      // Fetch operations alerts
+      console.log('[API] Requesting /api/operations/alerts');
+      try {
+        const alertsData = await authenticatedGet<Alert[]>('/api/operations/alerts');
+        setAlerts(alertsData || []);
+      } catch (err) {
+        console.warn('[API] Operations alerts not available:', err);
+        setAlerts([]);
+      }
+
     } catch (error) {
       console.error('Error loading operations:', error);
     } finally {

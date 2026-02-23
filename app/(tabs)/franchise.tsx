@@ -1,6 +1,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { authenticatedGet, authenticatedPut } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import {
   View,
@@ -186,50 +187,36 @@ export default function FranchiseScreen() {
     try {
       setLoading(true);
       console.log('Loading Franchise data...');
-      
-      // TODO: Backend Integration - GET /api/franchise/settings?restaurantId=X
-      const mockSettings: FranchiseSettings = {
-        royalty_percent: 5,
-        royalty_calculation_method: 'Gross',
-        reporting_frequency: 'Monthly',
-        compliance_required_score: 80,
-      };
-      setSettings(mockSettings);
 
-      // TODO: Backend Integration - GET /api/franchise/royalties?restaurantId=X
-      const mockRoyalties: Royalty[] = [
-        {
-          royalty_id: '1',
-          branch_id: 'branch-1',
-          period_start: new Date(2024, 0, 1).toISOString(),
-          period_end: new Date(2024, 0, 31).toISOString(),
-          gross_sales: 125000,
-          royalty_amount: 6250,
-          payment_status: 'Pending',
-          payment_date: null,
-        },
-        {
-          royalty_id: '2',
-          branch_id: 'branch-2',
-          period_start: new Date(2024, 0, 1).toISOString(),
-          period_end: new Date(2024, 0, 31).toISOString(),
-          gross_sales: 98000,
-          royalty_amount: 4900,
-          payment_status: 'Paid',
-          payment_date: new Date().toISOString(),
-        },
-      ];
-      setRoyalties(mockRoyalties);
+      // Fetch franchise settings
+      console.log('[API] Requesting /api/franchise/settings');
+      try {
+        const settingsData = await authenticatedGet<FranchiseSettings>('/api/franchise/settings');
+        setSettings(settingsData);
+      } catch (err) {
+        console.warn('[API] Franchise settings not available:', err);
+        setSettings(null);
+      }
 
-      // TODO: Backend Integration - GET /api/franchise/dashboard?restaurantId=X
-      const mockDashboard: FranchiseDashboard = {
-        total_sales: 223000,
-        total_royalties_due: 6250,
-        compliance_score: 87,
-        brand_compliance_rate: 92,
-        branches_summary: [],
-      };
-      setDashboard(mockDashboard);
+      // Fetch franchise royalties
+      console.log('[API] Requesting /api/franchise/royalties');
+      try {
+        const royaltiesData = await authenticatedGet<Royalty[]>('/api/franchise/royalties');
+        setRoyalties(royaltiesData || []);
+      } catch (err) {
+        console.warn('[API] Franchise royalties not available:', err);
+        setRoyalties([]);
+      }
+
+      // Fetch franchise dashboard
+      console.log('[API] Requesting /api/franchise/dashboard');
+      try {
+        const dashboardData = await authenticatedGet<FranchiseDashboard>('/api/franchise/dashboard');
+        setDashboard(dashboardData);
+      } catch (err) {
+        console.warn('[API] Franchise dashboard not available:', err);
+        setDashboard(null);
+      }
 
     } catch (error) {
       console.error('Error loading franchise data:', error);
@@ -245,8 +232,17 @@ export default function FranchiseScreen() {
   };
 
   const handleMarkPaid = async (royaltyId: string) => {
-    console.log('Marking royalty as paid:', royaltyId);
-    // TODO: Backend Integration - PUT /api/franchise/royalties/:id/payment with { payment_status: 'Paid', payment_date }
+    try {
+      console.log('[API] Requesting PUT /api/franchise/royalties/' + royaltyId + '/payment');
+      await authenticatedPut(`/api/franchise/royalties/${royaltyId}/payment`, {
+        payment_status: 'Paid',
+        payment_date: new Date().toISOString(),
+      });
+      console.log('Royalty marked as paid:', royaltyId);
+      await loadFranchiseData();
+    } catch (error) {
+      console.error('Error marking royalty as paid:', error);
+    }
   };
 
   const getPaymentStatusColor = (status: string) => {
