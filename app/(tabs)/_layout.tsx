@@ -106,6 +106,48 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="ai-analytics"
+        options={{
+          title: 'AI',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="brain"
+              android_material_icon_name="lightbulb"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="pos-connector"
+        options={{
+          title: 'POS',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="link"
+              android_material_icon_name="link"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="franchise"
+        options={{
+          title: 'Franchise',
+          tabBarIcon: ({ color }) => (
+            <IconSymbol
+              ios_icon_name="building.2"
+              android_material_icon_name="store"
+              color={color}
+              size={24}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
