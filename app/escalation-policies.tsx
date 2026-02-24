@@ -18,6 +18,15 @@ import { IconSymbol } from '@/components/IconSymbol';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+const getTheme = (isDark: boolean) => ({
+  cardBg: isDark ? colors.dark.card : colors.light.card,
+  text: isDark ? colors.dark.text : colors.light.text,
+  textSecondary: isDark ? colors.dark.textSecondary : colors.light.textSecondary,
+  background: isDark ? colors.dark.background : colors.light.background,
+  primary: colors.light.primary,
+  border: isDark ? colors.dark.border : colors.light.border,
+});
+
 interface EscalationPolicy {
   policy_id: string;
   applies_to: string;
@@ -94,14 +103,15 @@ export default function EscalationPoliciesScreen() {
   };
 
   const renderPoliciesList = () => {
+    const theme = getTheme(isDark);
     if (policies.length === 0) {
       return (
-        <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-          <Text style={[styles.emptyText, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+        <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
             No escalation policies found
           </Text>
           <TouchableOpacity
-            style={[styles.createButton, { backgroundColor: colors.primary }]}
+            style={[styles.createButton, { backgroundColor: theme.primary }]}
             onPress={handleCreateDefaultPolicy}
           >
             <Text style={styles.createButtonText}>Create Default Policy</Text>
@@ -111,9 +121,9 @@ export default function EscalationPoliciesScreen() {
     }
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+      <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>
             Escalation Policies
           </Text>
           <TouchableOpacity onPress={handleCreateDefaultPolicy}>
@@ -121,7 +131,7 @@ export default function EscalationPoliciesScreen() {
               ios_icon_name="plus.circle.fill"
               android_material_icon_name="add-circle"
               size={28}
-              color={colors.primary}
+              color={theme.primary}
             />
           </TouchableOpacity>
         </View>
@@ -141,14 +151,14 @@ export default function EscalationPoliciesScreen() {
                     ios_icon_name="clock"
                     android_material_icon_name={appliesIcon}
                     size={24}
-                    color={colors.primary}
+                    color={theme.primary}
                   />
                 </View>
                 <View style={styles.policyContent}>
-                  <Text style={[styles.policyTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+                  <Text style={[styles.policyTitle, { color: theme.text }]}>
                     {policy.applies_to}
                   </Text>
-                  <Text style={[styles.policySubtitle, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                  <Text style={[styles.policySubtitle, { color: theme.textSecondary }]}>
                     Escalation Policy
                   </Text>
                 </View>
@@ -160,13 +170,13 @@ export default function EscalationPoliciesScreen() {
                     <Text style={styles.levelNumber}>1</Text>
                   </View>
                   <View style={styles.levelInfo}>
-                    <Text style={[styles.levelLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                    <Text style={[styles.levelLabel, { color: theme.textSecondary }]}>
                       Level 1
                     </Text>
-                    <Text style={[styles.levelHours, { color: isDark ? colors.textDark : colors.textLight }]}>
+                    <Text style={[styles.levelHours, { color: theme.text }]}>
                       {level1Text}
                     </Text>
-                    <Text style={[styles.levelRole, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                    <Text style={[styles.levelRole, { color: theme.textSecondary }]}>
                       Branch Manager
                     </Text>
                   </View>
@@ -178,13 +188,13 @@ export default function EscalationPoliciesScreen() {
                       <Text style={styles.levelNumber}>2</Text>
                     </View>
                     <View style={styles.levelInfo}>
-                      <Text style={[styles.levelLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelLabel, { color: theme.textSecondary }]}>
                         Level 2
                       </Text>
-                      <Text style={[styles.levelHours, { color: isDark ? colors.textDark : colors.textLight }]}>
+                      <Text style={[styles.levelHours, { color: theme.text }]}>
                         {level2Text}
                       </Text>
-                      <Text style={[styles.levelRole, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelRole, { color: theme.textSecondary }]}>
                         Operations
                       </Text>
                     </View>
@@ -197,13 +207,13 @@ export default function EscalationPoliciesScreen() {
                       <Text style={styles.levelNumber}>3</Text>
                     </View>
                     <View style={styles.levelInfo}>
-                      <Text style={[styles.levelLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelLabel, { color: theme.textSecondary }]}>
                         Level 3
                       </Text>
-                      <Text style={[styles.levelHours, { color: isDark ? colors.textDark : colors.textLight }]}>
+                      <Text style={[styles.levelHours, { color: theme.text }]}>
                         {level3Text}
                       </Text>
-                      <Text style={[styles.levelRole, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelRole, { color: theme.textSecondary }]}>
                         HQ Admin
                       </Text>
                     </View>
@@ -216,13 +226,13 @@ export default function EscalationPoliciesScreen() {
                       <Text style={styles.levelNumber}>4</Text>
                     </View>
                     <View style={styles.levelInfo}>
-                      <Text style={[styles.levelLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelLabel, { color: theme.textSecondary }]}>
                         Level 4
                       </Text>
-                      <Text style={[styles.levelHours, { color: isDark ? colors.textDark : colors.textLight }]}>
+                      <Text style={[styles.levelHours, { color: theme.text }]}>
                         {level4Text}
                       </Text>
-                      <Text style={[styles.levelRole, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                      <Text style={[styles.levelRole, { color: theme.textSecondary }]}>
                         Critical + Lock Branch
                       </Text>
                     </View>
@@ -232,19 +242,19 @@ export default function EscalationPoliciesScreen() {
               
               <View style={styles.policyActions}>
                 <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}
+                  style={[styles.actionButton, { backgroundColor: theme.background }]}
                   onPress={() => console.log('Edit policy:', policy.policy_id)}
                 >
                   <IconSymbol
                     ios_icon_name="pencil"
                     android_material_icon_name="edit"
                     size={18}
-                    color={colors.primary}
+                    color={theme.primary}
                   />
-                  <Text style={[styles.actionButtonText, { color: colors.primary }]}>Edit</Text>
+                  <Text style={[styles.actionButtonText, { color: theme.primary }]}>Edit</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}
+                  style={[styles.actionButton, { backgroundColor: theme.background }]}
                   onPress={() => handleDeletePolicy(policy.policy_id)}
                 >
                   <IconSymbol
@@ -264,28 +274,31 @@ export default function EscalationPoliciesScreen() {
   };
 
   if (loading) {
+    const theme = getTheme(isDark);
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
         <Stack.Screen options={{ title: 'Escalation Policies', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
+  const theme = getTheme(isDark);
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ title: 'Escalation Policies', headerShown: true }} />
       <ScrollView
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.title, { color: theme.text }]}>
             Escalation Policies
           </Text>
-          <Text style={[styles.subtitle, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Configure time-based escalation rules
           </Text>
         </View>
@@ -336,7 +349,7 @@ const styles = StyleSheet.create({
   },
   policyItem: {
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
     paddingVertical: spacing.md,
   },
   policyHeader: {
@@ -348,7 +361,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.border,
+    backgroundColor: colors.light.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: spacing.md,

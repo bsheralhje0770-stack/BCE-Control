@@ -120,10 +120,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     try {
       const savedLanguage = await AsyncStorage.getItem(LANGUAGE_STORAGE_KEY);
       const lang = (savedLanguage as Language) || 'EN';
+      console.log('Loaded language from storage:', lang);
       setLanguageState(lang);
       
-      // TODO: Backend Integration - GET /api/translations?language_code=${lang}
-      // For now, use fallback translations
+      // Use built-in translations (no translations endpoint available in backend)
       setTranslations(fallbackTranslations[lang]);
       
       // Set RTL for Arabic
@@ -135,6 +135,9 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       }
     } catch (error) {
       console.error('Error loading language:', error);
+      // Use default language on error
+      setLanguageState('EN');
+      setTranslations(fallbackTranslations.EN);
     } finally {
       setLoading(false);
     }
@@ -142,15 +145,19 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const setLanguage = async (lang: Language) => {
     try {
+      console.log(`User tapped language toggle - switching to ${lang}`);
       await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, lang);
       setLanguageState(lang);
       
-      // TODO: Backend Integration - GET /api/translations?language_code=${lang}
+      // Use built-in translations (no translations endpoint available in backend)
       setTranslations(fallbackTranslations[lang]);
       
-      console.log(`Language changed to: ${lang}`);
+      console.log(`Language changed successfully to: ${lang}`);
     } catch (error) {
       console.error('Error setting language:', error);
+      // Still update the UI even if storage fails
+      setLanguageState(lang);
+      setTranslations(fallbackTranslations[lang]);
     }
   };
 

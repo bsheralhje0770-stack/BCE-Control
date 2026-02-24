@@ -1,8 +1,10 @@
 
-import React, { useEffect, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
-import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { IconSymbol } from '@/components/IconSymbol';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { Stack, useRouter } from 'expo-router';
+import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import {
   View,
   Text,
@@ -16,10 +18,8 @@ import {
   TextInput,
   Switch,
 } from 'react-native';
-import { Stack, useRouter } from 'expo-router';
-import { IconSymbol } from '@/components/IconSymbol';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { authenticatedGet, authenticatedPost, authenticatedPut } from '@/utils/api';
+import React, { useEffect, useState } from 'react';
 
 interface GovernanceWatch {
   gw_id: string;
@@ -59,170 +59,64 @@ interface EvidenceRequirement {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: colors.light.background,
   },
   scrollContent: {
     padding: spacing.md,
-    paddingBottom: 100,
   },
-  header: {
+  section: {
     marginBottom: spacing.lg,
   },
-  title: {
-    fontSize: typography.sizes.xxl,
-    fontWeight: typography.weights.bold,
-    marginBottom: spacing.xs,
-  },
-  subtitle: {
-    fontSize: typography.sizes.md,
-    opacity: 0.7,
+  sectionTitle: {
+    fontSize: typography.sizes.lg,
+    fontWeight: typography.weights.bold as any,
+    color: colors.light.text,
+    marginBottom: spacing.md,
   },
   card: {
-    borderRadius: borderRadius.lg,
-    padding: spacing.lg,
+    backgroundColor: colors.light.card,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
     marginBottom: spacing.md,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.md,
-  },
-  cardTitle: {
-    fontSize: typography.sizes.lg,
-    fontWeight: typography.weights.semibold,
-  },
-  sectionTitle: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    marginBottom: spacing.sm,
-    marginTop: spacing.md,
-  },
-  watchItem: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    borderWidth: 2,
-  },
-  watchHeader: {
+  row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  watchBranch: {
+  label: {
+    fontSize: typography.sizes.sm,
+    color: colors.light.textSecondary,
+  },
+  value: {
     fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-  },
-  watchStatus: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  watchReason: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-    marginBottom: spacing.xs,
-  },
-  watchDate: {
-    fontSize: typography.sizes.xs,
-    opacity: 0.6,
-  },
-  rulesContainer: {
-    marginTop: spacing.sm,
-    paddingTop: spacing.sm,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(128, 128, 128, 0.2)',
-  },
-  ruleItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.xs,
-  },
-  ruleText: {
-    fontSize: typography.sizes.sm,
-    marginLeft: spacing.xs,
-  },
-  requestItem: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-  },
-  requestHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  requestType: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-  },
-  requestStatus: {
-    fontSize: typography.sizes.sm,
-    fontWeight: typography.weights.bold,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
-  },
-  requestReason: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-    marginBottom: spacing.xs,
-  },
-  requestSubmitter: {
-    fontSize: typography.sizes.xs,
-    opacity: 0.6,
-  },
-  evidenceItem: {
-    borderRadius: borderRadius.md,
-    padding: spacing.md,
-    marginBottom: spacing.sm,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  evidenceLeft: {
-    flex: 1,
-  },
-  evidenceProcess: {
-    fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
-    marginBottom: spacing.xs,
-  },
-  evidenceType: {
-    fontSize: typography.sizes.sm,
-    opacity: 0.8,
-  },
-  evidenceCount: {
-    fontSize: typography.sizes.xs,
-    opacity: 0.6,
-  },
-  actionButtons: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    marginTop: spacing.md,
+    fontWeight: typography.weights.semibold as any,
+    color: colors.light.text,
   },
   button: {
-    flex: 1,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
+    backgroundColor: colors.light.primary,
+    borderRadius: borderRadius.sm,
+    padding: spacing.sm,
     alignItems: 'center',
+    marginTop: spacing.sm,
   },
   buttonText: {
+    color: '#FFFFFF',
     fontSize: typography.sizes.md,
-    fontWeight: typography.weights.semibold,
+    fontWeight: typography.weights.semibold as any,
   },
-  emptyState: {
-    padding: spacing.xl,
-    alignItems: 'center',
+  dangerButton: {
+    backgroundColor: colors.light.error,
+  },
+  successButton: {
+    backgroundColor: colors.light.success,
   },
   emptyText: {
     fontSize: typography.sizes.md,
-    opacity: 0.6,
+    color: colors.light.textSecondary,
     textAlign: 'center',
-    marginTop: spacing.sm,
+    marginTop: spacing.lg,
   },
   modalOverlay: {
     flex: 1,
@@ -231,21 +125,24 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalContent: {
-    width: '90%',
+    backgroundColor: colors.light.card,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
-    maxHeight: '80%',
+    width: '90%',
+    maxWidth: 400,
   },
   modalTitle: {
     fontSize: typography.sizes.xl,
-    fontWeight: typography.weights.bold,
+    fontWeight: typography.weights.bold as any,
+    color: colors.light.text,
     marginBottom: spacing.md,
   },
   input: {
-    borderWidth: 1,
-    borderRadius: borderRadius.md,
+    backgroundColor: colors.light.background,
+    borderRadius: borderRadius.sm,
     padding: spacing.md,
     marginBottom: spacing.md,
+    color: colors.light.text,
     fontSize: typography.sizes.md,
   },
   switchRow: {
@@ -254,102 +151,144 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.md,
   },
-  switchLabel: {
-    fontSize: typography.sizes.md,
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.md,
   },
-  loader: {
+  modalButton: {
     flex: 1,
-    justifyContent: 'center',
+    padding: spacing.md,
+    borderRadius: borderRadius.sm,
     alignItems: 'center',
+    marginHorizontal: spacing.xs,
+  },
+  cancelButton: {
+    backgroundColor: colors.light.textSecondary,
   },
 });
 
 export default function GovernanceScreen() {
-  const colorScheme = useColorScheme();
-  const isDark = colorScheme === 'dark';
   const { t } = useLanguage();
-  const router = useRouter();
-  const { user } = useAuth();
-
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const { user } = useAuth();
+  const colorScheme = useColorScheme();
+  const router = useRouter();
+
   const [activeWatches, setActiveWatches] = useState<GovernanceWatch[]>([]);
   const [pendingRequests, setPendingRequests] = useState<ApprovalRequest[]>([]);
   const [evidenceRequirements, setEvidenceRequirements] = useState<EvidenceRequirement[]>([]);
-  const [showActivateModal, setShowActivateModal] = useState(false);
-  const [selectedBranchId, setSelectedBranchId] = useState('');
-  const [activateReason, setActivateReason] = useState('');
-  const [forceDailyReports, setForceDailyReports] = useState(true);
-  const [blockManualSales, setBlockManualSales] = useState(true);
-  const [requireAdminApprove, setRequireAdminApprove] = useState(true);
 
-  const backgroundColor = isDark ? colors.dark.background : colors.light.background;
-  const textColor = isDark ? colors.dark.text : colors.light.text;
-  const cardColor = isDark ? colors.dark.card : colors.light.card;
+  const [showActivateModal, setShowActivateModal] = useState(false);
+  const [newWatch, setNewWatch] = useState({
+    branch_id: '',
+    reason: '',
+    force_daily_reports: true,
+    block_manual_sales: true,
+    require_admin_approve: true,
+  });
 
   useEffect(() => {
     loadGovernanceData();
   }, []);
 
   const loadGovernanceData = async () => {
+    if (!user?.id) {
+      console.log('No user ID, skipping governance data load');
+      setLoading(false);
+      return;
+    }
+
     try {
-      console.log('[API] Loading governance data...');
-      const [watchesData, requestsData, evidenceData] = await Promise.all([
-        authenticatedGet<GovernanceWatch[]>('/api/governance-watch/active'),
-        authenticatedGet<ApprovalRequest[]>('/api/approval-requests/pending'),
-        authenticatedGet<EvidenceRequirement[]>('/api/evidence-requirements'),
+      console.log('Loading governance data...');
+      setLoading(true);
+
+      const [watchesRes, requestsRes, evidenceRes] = await Promise.all([
+        authenticatedGet('/api/governance/watches').catch((e) => {
+          console.warn('[API] Governance watches not available:', e);
+          return { data: [] };
+        }),
+        authenticatedGet('/api/approval-workflows/requests?status=Pending').catch((e) => {
+          console.warn('[API] Approval requests not available:', e);
+          return { data: [] };
+        }),
+        authenticatedGet('/api/evidence-requirements').catch((e) => {
+          console.warn('[API] Evidence requirements not available:', e);
+          return { data: [] };
+        }),
       ]);
-      setActiveWatches(watchesData);
-      setPendingRequests(requestsData);
-      setEvidenceRequirements(evidenceData);
+
+      setActiveWatches(watchesRes.data || []);
+      setPendingRequests(requestsRes.data || []);
+      setEvidenceRequirements(evidenceRes.data || []);
+
+      console.log('Governance data loaded successfully');
     } catch (error) {
       console.error('Error loading governance data:', error);
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   };
 
-  const handleRefresh = () => {
+  const handleRefresh = async () => {
     setRefreshing(true);
-    loadGovernanceData();
+    await loadGovernanceData();
+    setRefreshing(false);
   };
 
   const handleActivateGovernance = async () => {
+    if (!newWatch.branch_id || !newWatch.reason) {
+      console.warn('Branch ID and reason are required');
+      return;
+    }
+
     try {
-      console.log('[API] Activating governance watch for branch:', selectedBranchId);
-      const rulesJson = {
-        force_daily_reports: forceDailyReports,
-        block_manual_sales: blockManualSales,
-        require_admin_approve: requireAdminApprove,
-      };
-      await authenticatedPost(`/api/governance-watch/branch/${selectedBranchId}/activate`, {
-        reason: activateReason,
-        rules_json: rulesJson,
+      console.log('Activating governance watch:', newWatch);
+      await authenticatedPost('/api/governance/activate', {
+        branch_id: newWatch.branch_id,
+        reason: newWatch.reason,
+        rules_json: {
+          force_daily_reports: newWatch.force_daily_reports,
+          block_manual_sales: newWatch.block_manual_sales,
+          require_admin_approve: newWatch.require_admin_approve,
+        },
       });
+
       setShowActivateModal(false);
-      setActivateReason('');
-      loadGovernanceData();
+      setNewWatch({
+        branch_id: '',
+        reason: '',
+        force_daily_reports: true,
+        block_manual_sales: true,
+        require_admin_approve: true,
+      });
+      await loadGovernanceData();
+      console.log('Governance watch activated successfully');
     } catch (error) {
-      console.error('Error activating governance:', error);
+      console.error('Error activating governance watch:', error);
     }
   };
 
   const handleDeactivateGovernance = async (gwId: string, branchId: string) => {
     try {
-      console.log('[API] Deactivating governance watch:', gwId, 'for branch:', branchId);
-      await authenticatedPut(`/api/governance-watch/branch/${branchId}/deactivate`, {});
-      loadGovernanceData();
+      console.log('Deactivating governance watch:', gwId);
+      await authenticatedPut(`/api/governance/deactivate/${gwId}`, {
+        branch_id: branchId,
+      });
+      await loadGovernanceData();
+      console.log('Governance watch deactivated successfully');
     } catch (error) {
-      console.error('Error deactivating governance:', error);
+      console.error('Error deactivating governance watch:', error);
     }
   };
 
   const handleApproveRequest = async (reqId: string) => {
     try {
-      console.log('[API] Approving request:', reqId);
-      await authenticatedPut(`/api/approval-requests/${reqId}/decide`, { decision: 'Approved' });
-      loadGovernanceData();
+      console.log('Approving request:', reqId);
+      await authenticatedPut(`/api/approval-workflows/requests/${reqId}/approve`, {});
+      await loadGovernanceData();
+      console.log('Request approved successfully');
     } catch (error) {
       console.error('Error approving request:', error);
     }
@@ -357,467 +296,236 @@ export default function GovernanceScreen() {
 
   const handleRejectRequest = async (reqId: string) => {
     try {
-      console.log('[API] Rejecting request:', reqId);
-      await authenticatedPut(`/api/approval-requests/${reqId}/decide`, { decision: 'Rejected' });
-      loadGovernanceData();
+      console.log('Rejecting request:', reqId);
+      await authenticatedPut(`/api/approval-workflows/requests/${reqId}/reject`, {});
+      await loadGovernanceData();
+      console.log('Request rejected successfully');
     } catch (error) {
       console.error('Error rejecting request:', error);
     }
   };
 
   const getStatusColor = (status: string) => {
-    const statusColors = {
-      On: '#ef4444',
-      Off: '#10b981',
-      Submitted: '#f59e0b',
-      InReview: '#3b82f6',
-      Approved: '#10b981',
-      Rejected: '#ef4444',
-      Expired: '#6b7280',
-    };
-    return statusColors[status as keyof typeof statusColors] || '#6b7280';
+    const statusLower = status.toLowerCase();
+    if (statusLower === 'on' || statusLower === 'active') return colors.light.success;
+    if (statusLower === 'off' || statusLower === 'inactive') return colors.light.textSecondary;
+    if (statusLower === 'pending') return colors.light.warning;
+    return colors.light.text;
   };
 
-  const renderActiveWatches = () => {
-    const activeCount = activeWatches.filter(w => w.status === 'On').length;
-    const activeCountText = `${activeCount}`;
-    const watchesText = activeCount === 1 ? 'Active Watch' : 'Active Watches';
-
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Governance Lock Mode</Text>
-          <TouchableOpacity onPress={() => setShowActivateModal(true)}>
-            <IconSymbol
-              ios_icon_name="plus.circle.fill"
-              android_material_icon_name="add-circle"
-              size={28}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md }}>
-          <IconSymbol
-            ios_icon_name="lock.shield.fill"
-            android_material_icon_name="lock"
-            size={24}
-            color={activeCount > 0 ? '#ef4444' : '#10b981'}
-          />
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.sm }]}>
-            {activeCountText}
-          </Text>
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.xs }]}>
-            {watchesText}
-          </Text>
-        </View>
-
-        {activeWatches.length === 0 ? (
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="checkmark.shield.fill"
-              android_material_icon_name="verified-user"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No active governance watches
-            </Text>
+  const renderActiveWatches = () => (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Active Governance Watches</Text>
+      {activeWatches.length === 0 ? (
+        <Text style={styles.emptyText}>No active governance watches</Text>
+      ) : (
+        activeWatches.map((watch) => (
+          <View key={watch.gw_id} style={styles.card}>
+            <View style={styles.row}>
+              <Text style={styles.label}>Branch:</Text>
+              <Text style={styles.value}>{watch.branch_name}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Status:</Text>
+              <Text style={[styles.value, { color: getStatusColor(watch.status) }]}>
+                {watch.status}
+              </Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Reason:</Text>
+              <Text style={styles.value}>{watch.reason}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Started:</Text>
+              <Text style={styles.value}>
+                {new Date(watch.started_at).toLocaleDateString()}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.button, styles.dangerButton]}
+              onPress={() => handleDeactivateGovernance(watch.gw_id, watch.branch_id)}
+            >
+              <Text style={styles.buttonText}>Deactivate</Text>
+            </TouchableOpacity>
           </View>
-        ) : (
-          activeWatches.map((watch) => {
-            const statusText = watch.status;
-            const branchText = watch.branch_name;
-            const reasonText = watch.reason;
-            const dateText = new Date(watch.started_at).toLocaleDateString();
-
-            return (
-              <View
-                key={watch.gw_id}
-                style={[
-                  styles.watchItem,
-                  { backgroundColor: cardColor, borderColor: getStatusColor(watch.status) },
-                ]}
-              >
-                <View style={styles.watchHeader}>
-                  <Text style={[styles.watchBranch, { color: textColor }]}>{branchText}</Text>
-                  <Text
-                    style={[
-                      styles.watchStatus,
-                      { backgroundColor: getStatusColor(watch.status), color: '#fff' },
-                    ]}
-                  >
-                    {statusText}
-                  </Text>
-                </View>
-                <Text style={[styles.watchReason, { color: textColor }]}>{reasonText}</Text>
-                <Text style={[styles.watchDate, { color: textColor }]}>
-                  Started: {dateText}
-                </Text>
-
-                {watch.rules_json && (
-                  <View style={styles.rulesContainer}>
-                    {watch.rules_json.force_daily_reports && (
-                      <View style={styles.ruleItem}>
-                        <IconSymbol
-                          ios_icon_name="checkmark.circle.fill"
-                          android_material_icon_name="check-circle"
-                          size={16}
-                          color="#10b981"
-                        />
-                        <Text style={[styles.ruleText, { color: textColor }]}>
-                          Force daily reports
-                        </Text>
-                      </View>
-                    )}
-                    {watch.rules_json.block_manual_sales && (
-                      <View style={styles.ruleItem}>
-                        <IconSymbol
-                          ios_icon_name="checkmark.circle.fill"
-                          android_material_icon_name="check-circle"
-                          size={16}
-                          color="#10b981"
-                        />
-                        <Text style={[styles.ruleText, { color: textColor }]}>
-                          Block manual sales edits
-                        </Text>
-                      </View>
-                    )}
-                    {watch.rules_json.require_admin_approve && (
-                      <View style={styles.ruleItem}>
-                        <IconSymbol
-                          ios_icon_name="checkmark.circle.fill"
-                          android_material_icon_name="check-circle"
-                          size={16}
-                          color="#10b981"
-                        />
-                        <Text style={[styles.ruleText, { color: textColor }]}>
-                          Require admin approval
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                )}
-
-                {watch.status === 'On' && (
-                  <TouchableOpacity
-                    style={[styles.button, { backgroundColor: '#ef4444', marginTop: spacing.md }]}
-                    onPress={() => handleDeactivateGovernance(watch.gw_id, watch.branch_id)}
-                  >
-                    <Text style={[styles.buttonText, { color: '#fff' }]}>Deactivate</Text>
-                  </TouchableOpacity>
-                )}
-              </View>
-            );
-          })
-        )}
-      </View>
-    );
-  };
-
-  const renderPendingRequests = () => {
-    const pendingCount = pendingRequests.filter(r => r.status === 'Submitted').length;
-    const pendingCountText = `${pendingCount}`;
-    const requestsText = pendingCount === 1 ? 'Pending Request' : 'Pending Requests';
-
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Approval Requests</Text>
-          <TouchableOpacity onPress={() => router.push('/approval-workflows')}>
-            <IconSymbol
-              ios_icon_name="gearshape.fill"
-              android_material_icon_name="settings"
-              size={24}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md }}>
-          <IconSymbol
-            ios_icon_name="doc.text.fill"
-            android_material_icon_name="description"
-            size={24}
-            color="#f59e0b"
-          />
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.sm }]}>
-            {pendingCountText}
-          </Text>
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.xs }]}>
-            {requestsText}
-          </Text>
-        </View>
-
-        {pendingRequests.length === 0 ? (
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="checkmark.circle.fill"
-              android_material_icon_name="check-circle"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No pending approval requests
-            </Text>
-          </View>
-        ) : (
-          pendingRequests.map((request) => {
-            const typeText = request.applies_to.replace(/([A-Z])/g, ' $1').trim();
-            const statusText = request.status;
-            const reasonText = request.reason;
-            const submitterText = `Submitted by ${request.submitted_by_name}`;
-
-            return (
-              <View
-                key={request.req_id}
-                style={[styles.requestItem, { backgroundColor: isDark ? '#1f2937' : '#f3f4f6' }]}
-              >
-                <View style={styles.requestHeader}>
-                  <Text style={[styles.requestType, { color: textColor }]}>{typeText}</Text>
-                  <Text
-                    style={[
-                      styles.requestStatus,
-                      { backgroundColor: getStatusColor(request.status), color: '#fff' },
-                    ]}
-                  >
-                    {statusText}
-                  </Text>
-                </View>
-                <Text style={[styles.requestReason, { color: textColor }]}>{reasonText}</Text>
-                <Text style={[styles.requestSubmitter, { color: textColor }]}>
-                  {submitterText}
-                </Text>
-
-                {request.status === 'Submitted' && (
-                  <View style={styles.actionButtons}>
-                    <TouchableOpacity
-                      style={[styles.button, { backgroundColor: '#10b981' }]}
-                      onPress={() => handleApproveRequest(request.req_id)}
-                    >
-                      <Text style={[styles.buttonText, { color: '#fff' }]}>Approve</Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[styles.button, { backgroundColor: '#ef4444' }]}
-                      onPress={() => handleRejectRequest(request.req_id)}
-                    >
-                      <Text style={[styles.buttonText, { color: '#fff' }]}>Reject</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            );
-          })
-        )}
-      </View>
-    );
-  };
-
-  const renderEvidenceRequirements = () => {
-    const requiredCount = evidenceRequirements.filter(e => e.required).length;
-    const requiredCountText = `${requiredCount}`;
-    const requirementsText = requiredCount === 1 ? 'Required Process' : 'Required Processes';
-
-    return (
-      <View style={[styles.card, { backgroundColor: cardColor }]}>
-        <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: textColor }]}>Evidence Requirements</Text>
-          <TouchableOpacity onPress={() => router.push('/evidence-requirements')}>
-            <IconSymbol
-              ios_icon_name="plus.circle.fill"
-              android_material_icon_name="add-circle"
-              size={28}
-              color={colors.primary}
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: spacing.md }}>
-          <IconSymbol
-            ios_icon_name="camera.fill"
-            android_material_icon_name="camera"
-            size={24}
-            color="#3b82f6"
-          />
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.sm }]}>
-            {requiredCountText}
-          </Text>
-          <Text style={[styles.subtitle, { color: textColor, marginLeft: spacing.xs }]}>
-            {requirementsText}
-          </Text>
-        </View>
-
-        {evidenceRequirements.length === 0 ? (
-          <View style={styles.emptyState}>
-            <IconSymbol
-              ios_icon_name="doc.fill"
-              android_material_icon_name="description"
-              size={48}
-              color={textColor}
-            />
-            <Text style={[styles.emptyText, { color: textColor }]}>
-              No evidence requirements configured
-            </Text>
-          </View>
-        ) : (
-          evidenceRequirements.map((evidence) => {
-            const processText = evidence.process;
-            const typeText = evidence.evidence_type;
-            const countText = `Min: ${evidence.min_count}`;
-
-            return (
-              <View
-                key={evidence.er_id}
-                style={[styles.evidenceItem, { backgroundColor: isDark ? '#1f2937' : '#f3f4f6' }]}
-              >
-                <View style={styles.evidenceLeft}>
-                  <Text style={[styles.evidenceProcess, { color: textColor }]}>
-                    {processText}
-                  </Text>
-                  <Text style={[styles.evidenceType, { color: textColor }]}>{typeText}</Text>
-                  <Text style={[styles.evidenceCount, { color: textColor }]}>{countText}</Text>
-                </View>
-                <IconSymbol
-                  ios_icon_name={evidence.required ? 'checkmark.circle.fill' : 'circle'}
-                  android_material_icon_name={
-                    evidence.required ? 'check-circle' : 'radio-button-unchecked'
-                  }
-                  size={24}
-                  color={evidence.required ? '#10b981' : textColor}
-                />
-              </View>
-            );
-          })
-        )}
-      </View>
-    );
-  };
-
-  const renderActivateModal = () => {
-    return (
-      <Modal
-        visible={showActivateModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowActivateModal(false)}
+        ))
+      )}
+      <TouchableOpacity
+        style={styles.button}
+        onPress={() => setShowActivateModal(true)}
       >
-        <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: cardColor }]}>
-            <Text style={[styles.modalTitle, { color: textColor }]}>
-              Activate Governance Lock
-            </Text>
+        <Text style={styles.buttonText}>+ Activate Governance Watch</Text>
+      </TouchableOpacity>
+    </View>
+  );
 
-            <Text style={[styles.switchLabel, { color: textColor, marginBottom: spacing.sm }]}>
-              Branch ID:
-            </Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: backgroundColor,
-                  color: textColor,
-                  borderColor: isDark ? '#374151' : '#d1d5db',
-                },
-              ]}
-              placeholder="Enter branch ID"
-              placeholderTextColor={isDark ? '#6b7280' : '#9ca3af'}
-              value={selectedBranchId}
-              onChangeText={setSelectedBranchId}
-            />
-
-            <Text style={[styles.switchLabel, { color: textColor, marginBottom: spacing.sm }]}>
-              Reason:
-            </Text>
-            <TextInput
-              style={[
-                styles.input,
-                {
-                  backgroundColor: backgroundColor,
-                  color: textColor,
-                  borderColor: isDark ? '#374151' : '#d1d5db',
-                  height: 80,
-                  textAlignVertical: 'top',
-                },
-              ]}
-              placeholder="Enter reason for governance lock"
-              placeholderTextColor={isDark ? '#6b7280' : '#9ca3af'}
-              value={activateReason}
-              onChangeText={setActivateReason}
-              multiline
-            />
-
-            <Text style={[styles.sectionTitle, { color: textColor }]}>Rules:</Text>
-
-            <View style={styles.switchRow}>
-              <Text style={[styles.switchLabel, { color: textColor }]}>
-                Force Daily Reports
-              </Text>
-              <Switch
-                value={forceDailyReports}
-                onValueChange={setForceDailyReports}
-                trackColor={{ false: '#767577', true: colors.primary }}
-                thumbColor="#fff"
-              />
+  const renderPendingRequests = () => (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Pending Approval Requests</Text>
+      {pendingRequests.length === 0 ? (
+        <Text style={styles.emptyText}>No pending approval requests</Text>
+      ) : (
+        pendingRequests.map((request) => (
+          <View key={request.req_id} style={styles.card}>
+            <View style={styles.row}>
+              <Text style={styles.label}>Type:</Text>
+              <Text style={styles.value}>{request.applies_to}</Text>
             </View>
-
-            <View style={styles.switchRow}>
-              <Text style={[styles.switchLabel, { color: textColor }]}>
-                Block Manual Sales Edits
-              </Text>
-              <Switch
-                value={blockManualSales}
-                onValueChange={setBlockManualSales}
-                trackColor={{ false: '#767577', true: colors.primary }}
-                thumbColor="#fff"
-              />
+            <View style={styles.row}>
+              <Text style={styles.label}>Submitted By:</Text>
+              <Text style={styles.value}>{request.submitted_by_name}</Text>
             </View>
-
-            <View style={styles.switchRow}>
-              <Text style={[styles.switchLabel, { color: textColor }]}>
-                Require Admin Approval
-              </Text>
-              <Switch
-                value={requireAdminApprove}
-                onValueChange={setRequireAdminApprove}
-                trackColor={{ false: '#767577', true: colors.primary }}
-                thumbColor="#fff"
-              />
+            <View style={styles.row}>
+              <Text style={styles.label}>Reason:</Text>
+              <Text style={styles.value}>{request.reason}</Text>
             </View>
-
-            <View style={styles.actionButtons}>
+            <View style={styles.row}>
+              <Text style={styles.label}>Step:</Text>
+              <Text style={styles.value}>{request.current_step}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', marginTop: spacing.sm }}>
               <TouchableOpacity
-                style={[styles.button, { backgroundColor: '#6b7280' }]}
-                onPress={() => setShowActivateModal(false)}
+                style={[styles.button, styles.successButton, { flex: 1, marginRight: spacing.xs }]}
+                onPress={() => handleApproveRequest(request.req_id)}
               >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Cancel</Text>
+                <Text style={styles.buttonText}>Approve</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.button, { backgroundColor: colors.primary }]}
-                onPress={handleActivateGovernance}
+                style={[styles.button, styles.dangerButton, { flex: 1, marginLeft: spacing.xs }]}
+                onPress={() => handleRejectRequest(request.req_id)}
               >
-                <Text style={[styles.buttonText, { color: '#fff' }]}>Activate</Text>
+                <Text style={styles.buttonText}>Reject</Text>
               </TouchableOpacity>
             </View>
           </View>
+        ))
+      )}
+    </View>
+  );
+
+  const renderEvidenceRequirements = () => (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>Evidence Requirements</Text>
+      {evidenceRequirements.length === 0 ? (
+        <Text style={styles.emptyText}>No evidence requirements configured</Text>
+      ) : (
+        evidenceRequirements.map((req) => (
+          <View key={req.er_id} style={styles.card}>
+            <View style={styles.row}>
+              <Text style={styles.label}>Process:</Text>
+              <Text style={styles.value}>{req.process}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Evidence Type:</Text>
+              <Text style={styles.value}>{req.evidence_type}</Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Required:</Text>
+              <Text style={[styles.value, { color: req.required ? colors.light.success : colors.light.textSecondary }]}>
+                {req.required ? 'Yes' : 'No'}
+              </Text>
+            </View>
+            <View style={styles.row}>
+              <Text style={styles.label}>Min Count:</Text>
+              <Text style={styles.value}>{req.min_count}</Text>
+            </View>
+            {req.notes && (
+              <View style={styles.row}>
+                <Text style={styles.label}>Notes:</Text>
+                <Text style={styles.value}>{req.notes}</Text>
+              </View>
+            )}
+          </View>
+        ))
+      )}
+    </View>
+  );
+
+  const renderActivateModal = () => (
+    <Modal
+      visible={showActivateModal}
+      transparent
+      animationType="fade"
+      onRequestClose={() => setShowActivateModal(false)}
+    >
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <Text style={styles.modalTitle}>Activate Governance Watch</Text>
+          
+          <TextInput
+            style={styles.input}
+            placeholder="Branch ID"
+            placeholderTextColor={colors.light.textSecondary}
+            value={newWatch.branch_id}
+            onChangeText={(text) => setNewWatch({ ...newWatch, branch_id: text })}
+          />
+          
+          <TextInput
+            style={[styles.input, { height: 80 }]}
+            placeholder="Reason for activation"
+            placeholderTextColor={colors.light.textSecondary}
+            value={newWatch.reason}
+            onChangeText={(text) => setNewWatch({ ...newWatch, reason: text })}
+            multiline
+          />
+
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>Force Daily Reports</Text>
+            <Switch
+              value={newWatch.force_daily_reports}
+              onValueChange={(value) => setNewWatch({ ...newWatch, force_daily_reports: value })}
+            />
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>Block Manual Sales</Text>
+            <Switch
+              value={newWatch.block_manual_sales}
+              onValueChange={(value) => setNewWatch({ ...newWatch, block_manual_sales: value })}
+            />
+          </View>
+
+          <View style={styles.switchRow}>
+            <Text style={styles.label}>Require Admin Approval</Text>
+            <Switch
+              value={newWatch.require_admin_approve}
+              onValueChange={(value) => setNewWatch({ ...newWatch, require_admin_approve: value })}
+            />
+          </View>
+
+          <View style={styles.modalButtons}>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.cancelButton]}
+              onPress={() => setShowActivateModal(false)}
+            >
+              <Text style={styles.buttonText}>Cancel</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modalButton, styles.button]}
+              onPress={handleActivateGovernance}
+            >
+              <Text style={styles.buttonText}>Activate</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </Modal>
-    );
-  };
+      </View>
+    </Modal>
+  );
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor }]}>
-        <Stack.Screen options={{ title: 'Governance', headerShown: true }} />
-        <View style={styles.loader}>
-          <ActivityIndicator size="large" color={colors.primary} />
+      <SafeAreaView style={styles.container}>
+        <Stack.Screen options={{ title: 'Governance Control', headerShown: true }} />
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor }]}>
-      <Stack.Screen options={{ title: 'Governance', headerShown: true }} />
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ title: 'Governance Control', headerShown: true }} />
       <ScrollView
         style={styles.container}
         contentContainerStyle={styles.scrollContent}
@@ -825,35 +533,10 @@ export default function GovernanceScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />
         }
       >
-        <View style={styles.header}>
-          <Text style={[styles.title, { color: textColor }]}>Governance Control</Text>
-          <Text style={[styles.subtitle, { color: textColor }]}>
-            Manage approvals, evidence, and lock mode
-          </Text>
-          
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.primary, marginTop: spacing.md }]}
-            onPress={() => router.push('/governance-dashboard')}
-          >
-            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-              <IconSymbol
-                ios_icon_name="chart.bar.fill"
-                android_material_icon_name="bar-chart"
-                size={20}
-                color="#fff"
-              />
-              <Text style={[styles.buttonText, { color: '#fff', marginLeft: spacing.sm }]}>
-                View Governance Dashboard
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
-
         {renderActiveWatches()}
         {renderPendingRequests()}
         {renderEvidenceRequirements()}
       </ScrollView>
-
       {renderActivateModal()}
     </SafeAreaView>
   );

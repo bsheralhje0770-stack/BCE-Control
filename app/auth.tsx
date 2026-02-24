@@ -6,15 +6,48 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Alert,
   Platform,
   KeyboardAvoidingView,
   ScrollView,
+  Modal,
 } from "react-native";
 import { useAuth } from "@/contexts/AuthContext";
 import { useRouter } from "expo-router";
 
 type Mode = "signin" | "signup";
+
+function InfoModal({
+  visible,
+  title,
+  message,
+  onDismiss,
+  isError,
+}: {
+  visible: boolean;
+  title: string;
+  message: string;
+  onDismiss: () => void;
+  isError?: boolean;
+}) {
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
+      <View style={styles.modalOverlay}>
+        <View style={styles.modalContent}>
+          <Text style={[styles.modalTitle, isError ? styles.modalTitleError : styles.modalTitleSuccess]}>
+            {title}
+          </Text>
+          <Text style={styles.modalMessage}>{message}</Text>
+          <TouchableOpacity
+            style={[styles.modalButton, isError ? styles.modalButtonError : styles.modalButtonSuccess]}
+            onPress={onDismiss}
+          >
+            <Text style={styles.modalButtonText}>OK</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    </Modal>
+  );
+}
 
 export default function AuthScreen() {
   const router = useRouter();
@@ -26,6 +59,17 @@ export default function AuthScreen() {
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
   const [loading, setLoading] = useState(false);
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalTitle, setModalTitle] = useState("");
+  const [modalMessage, setModalMessage] = useState("");
+  const [modalIsError, setModalIsError] = useState(false);
+
+  const showModal = (title: string, message: string, isError: boolean = false) => {
+    setModalTitle(title);
+    setModalMessage(message);
+    setModalIsError(isError);
+    setModalVisible(true);
+  };
 
   if (authLoading) {
     return (
@@ -37,7 +81,7 @@ export default function AuthScreen() {
 
   const handleEmailAuth = async () => {
     if (!email || !password) {
-      Alert.alert("Error", "Please enter email and password");
+      showModal("Error", "Please enter email and password", true);
       return;
     }
 
@@ -48,14 +92,11 @@ export default function AuthScreen() {
         router.replace("/dashboard");
       } else {
         await signUpWithEmail(email, password, name);
-        Alert.alert(
-          "Success",
-          "Account created! Please check your email to verify your account."
-        );
+        showModal("Success", "Account created! Please check your email to verify your account.", false);
         router.replace("/dashboard");
       }
     } catch (error: any) {
-      Alert.alert("Error", error.message || "Authentication failed");
+      showModal("Error", error.message || "Authentication failed", true);
     } finally {
       setLoading(false);
     }
@@ -73,7 +114,7 @@ export default function AuthScreen() {
       }
       router.replace("/dashboard");
     } catch (error: any) {
-      Alert.alert("Error", error.message || "Authentication failed");
+      showModal("Error", error.message || "Authentication failed", true);
     } finally {
       setLoading(false);
     }
@@ -84,6 +125,13 @@ export default function AuthScreen() {
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
+      <InfoModal
+        visible={modalVisible}
+        title={modalTitle}
+        message={modalMessage}
+        isError={modalIsError}
+        onDismiss={() => setModalVisible(false)}
+      />
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={styles.content}>
           <Text style={styles.title}>
@@ -271,5 +319,52 @@ const styles = StyleSheet.create({
   },
   appleButtonText: {
     color: "#fff",
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+  modalContent: {
+    width: "100%",
+    maxWidth: 400,
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 24,
+  },
+  modalTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
+  modalTitleError: {
+    color: "#EF4444",
+  },
+  modalTitleSuccess: {
+    color: "#10B981",
+  },
+  modalMessage: {
+    fontSize: 16,
+    color: "#374151",
+    marginBottom: 24,
+    lineHeight: 22,
+  },
+  modalButton: {
+    borderRadius: 8,
+    padding: 14,
+    alignItems: "center",
+  },
+  modalButtonError: {
+    backgroundColor: "#EF4444",
+  },
+  modalButtonSuccess: {
+    backgroundColor: "#10B981",
+  },
+  modalButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
   },
 });

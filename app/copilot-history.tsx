@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   queryCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.light.card,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -40,18 +40,18 @@ const styles = StyleSheet.create({
   question: {
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.sm,
   },
   response: {
     fontSize: typography.sizes.md,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     lineHeight: 22,
     marginBottom: spacing.sm,
   },
   timestamp: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
   },
   loadingContainer: {
     flex: 1,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: typography.sizes.md,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     textAlign: 'center',
     marginTop: spacing.xl,
   },
@@ -104,17 +104,17 @@ export default function CopilotHistoryScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
         <Stack.Screen options={{ title: 'Copilot History', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
       <Stack.Screen options={{ title: 'Copilot History', headerShown: true }} />
       
       <ScrollView

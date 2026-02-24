@@ -18,6 +18,16 @@ import { IconSymbol } from '@/components/IconSymbol';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 
+// Helper color aliases for dark/light mode
+const getThemeColors = (isDark: boolean) => ({
+  cardBg: isDark ? colors.dark.card : colors.light.card,
+  text: isDark ? colors.dark.text : colors.light.text,
+  textSecondary: isDark ? colors.dark.textSecondary : colors.light.textSecondary,
+  background: isDark ? colors.dark.background : colors.light.background,
+  primary: colors.light.primary,
+  border: isDark ? colors.dark.border : colors.light.border,
+});
+
 interface Alert {
   alert_id: string;
   severity: string;
@@ -144,6 +154,7 @@ export default function AlertsScreen() {
   const renderStatsCard = () => {
     if (!stats) return null;
 
+    const theme = getThemeColors(isDark);
     const totalText = `${stats.total}`;
     const newText = `${stats.new}`;
     const ackedText = `${stats.acked}`;
@@ -154,17 +165,17 @@ export default function AlertsScreen() {
     const infoText = `${stats.by_severity.Info}`;
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+      <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
           Alert Statistics
         </Text>
         
         <View style={styles.statsGrid}>
           <View style={styles.statItem}>
-            <Text style={[styles.statValue, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <Text style={[styles.statValue, { color: theme.text }]}>
               {totalText}
             </Text>
-            <Text style={[styles.statLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
               Total
             </Text>
           </View>
@@ -173,7 +184,7 @@ export default function AlertsScreen() {
             <Text style={[styles.statValue, { color: '#EF4444' }]}>
               {newText}
             </Text>
-            <Text style={[styles.statLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
               New
             </Text>
           </View>
@@ -182,7 +193,7 @@ export default function AlertsScreen() {
             <Text style={[styles.statValue, { color: '#F59E0B' }]}>
               {ackedText}
             </Text>
-            <Text style={[styles.statLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
               Acknowledged
             </Text>
           </View>
@@ -191,7 +202,7 @@ export default function AlertsScreen() {
             <Text style={[styles.statValue, { color: '#10B981' }]}>
               {resolvedText}
             </Text>
-            <Text style={[styles.statLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
               Resolved
             </Text>
           </View>
@@ -199,7 +210,7 @@ export default function AlertsScreen() {
 
         <View style={styles.divider} />
 
-        <Text style={[styles.sectionTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+        <Text style={[styles.sectionTitle, { color: theme.text }]}>
           By Severity
         </Text>
         
@@ -208,7 +219,7 @@ export default function AlertsScreen() {
             <View style={[styles.severityBadge, { backgroundColor: '#DC2626' }]}>
               <Text style={styles.severityText}>{criticalText}</Text>
             </View>
-            <Text style={[styles.severityLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.severityLabel, { color: theme.textSecondary }]}>
               Critical
             </Text>
           </View>
@@ -217,7 +228,7 @@ export default function AlertsScreen() {
             <View style={[styles.severityBadge, { backgroundColor: '#EA580C' }]}>
               <Text style={styles.severityText}>{highText}</Text>
             </View>
-            <Text style={[styles.severityLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.severityLabel, { color: theme.textSecondary }]}>
               High
             </Text>
           </View>
@@ -226,7 +237,7 @@ export default function AlertsScreen() {
             <View style={[styles.severityBadge, { backgroundColor: '#F59E0B' }]}>
               <Text style={styles.severityText}>{warningText}</Text>
             </View>
-            <Text style={[styles.severityLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.severityLabel, { color: theme.textSecondary }]}>
               Warning
             </Text>
           </View>
@@ -235,7 +246,7 @@ export default function AlertsScreen() {
             <View style={[styles.severityBadge, { backgroundColor: '#3B82F6' }]}>
               <Text style={styles.severityText}>{infoText}</Text>
             </View>
-            <Text style={[styles.severityLabel, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+            <Text style={[styles.severityLabel, { color: theme.textSecondary }]}>
               Info
             </Text>
           </View>
@@ -245,9 +256,10 @@ export default function AlertsScreen() {
   };
 
   const renderFilterButtons = () => {
+    const theme = getThemeColors(isDark);
     return (
       <View style={styles.filterContainer}>
-        <Text style={[styles.filterTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+        <Text style={[styles.filterTitle, { color: theme.text }]}>
           Filter by Status
         </Text>
         <View style={styles.filterButtons}>
@@ -261,10 +273,8 @@ export default function AlertsScreen() {
                   styles.filterButton,
                   {
                     backgroundColor: isActive
-                      ? colors.primary
-                      : isDark
-                      ? colors.cardDark
-                      : colors.cardLight,
+                      ? theme.primary
+                      : theme.cardBg,
                   },
                 ]}
                 onPress={() => setFilterStatus(status)}
@@ -273,11 +283,7 @@ export default function AlertsScreen() {
                   style={[
                     styles.filterButtonText,
                     {
-                      color: isActive
-                        ? '#FFFFFF'
-                        : isDark
-                        ? colors.textDark
-                        : colors.textLight,
+                      color: isActive ? '#FFFFFF' : theme.text,
                     },
                   ]}
                 >
@@ -292,10 +298,11 @@ export default function AlertsScreen() {
   };
 
   const renderAlertsList = () => {
+    const theme = getThemeColors(isDark);
     if (alerts.length === 0) {
       return (
-        <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-          <Text style={[styles.emptyText, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+        <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
             No alerts found
           </Text>
         </View>
@@ -303,8 +310,8 @@ export default function AlertsScreen() {
     }
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+      <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
+        <Text style={[styles.cardTitle, { color: theme.text }]}>
           Recent Alerts
         </Text>
         
@@ -319,29 +326,29 @@ export default function AlertsScreen() {
               <View style={styles.alertHeader}>
                 <View style={[styles.severityIndicator, { backgroundColor: severityColor }]} />
                 <View style={styles.alertHeaderContent}>
-                  <Text style={[styles.alertTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+                  <Text style={[styles.alertTitle, { color: theme.text }]}>
                     {alert.title}
                   </Text>
                   <View style={styles.alertMeta}>
                     <View style={[styles.statusBadge, { backgroundColor: statusColor }]}>
                       <Text style={styles.statusText}>{alert.status}</Text>
                     </View>
-                    <Text style={[styles.alertType, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                    <Text style={[styles.alertType, { color: theme.textSecondary }]}>
                       {alert.reference_type}
                     </Text>
                   </View>
                 </View>
               </View>
               
-              <Text style={[styles.alertMessage, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+              <Text style={[styles.alertMessage, { color: theme.textSecondary }]}>
                 {alert.message}
               </Text>
               
               <View style={styles.alertFooter}>
-                <Text style={[styles.alertDate, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                <Text style={[styles.alertDate, { color: theme.textSecondary }]}>
                   {dateText}
                 </Text>
-                <Text style={[styles.alertDate, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                <Text style={[styles.alertDate, { color: theme.textSecondary }]}>
                   {timeText}
                 </Text>
               </View>
@@ -381,26 +388,29 @@ export default function AlertsScreen() {
   };
 
   if (loading) {
+    const theme = getThemeColors(isDark);
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
+  const theme = getThemeColors(isDark);
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <ScrollView
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.title, { color: theme.text }]}>
             Alerts & Notifications
           </Text>
-          <Text style={[styles.subtitle, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Monitor and manage system alerts
           </Text>
         </View>
@@ -464,7 +474,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: colors.border,
+    backgroundColor: colors.light.border,
     marginVertical: spacing.md,
   },
   sectionTitle: {

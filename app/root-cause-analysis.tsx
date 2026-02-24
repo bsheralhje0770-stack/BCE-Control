@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.light.card,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -56,23 +56,23 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.md,
   },
   label: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     marginBottom: spacing.xs,
     marginTop: spacing.md,
   },
   input: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.light.border,
     minHeight: 80,
   },
   whyContainer: {
@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
   whyNumber: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.primary,
+    color: colors.light.primary,
     marginBottom: spacing.xs,
   },
   switchRow: {
@@ -90,15 +90,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
+    borderTopColor: colors.light.border,
   },
   switchLabel: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     flex: 1,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.light.primary,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.md,
@@ -106,15 +106,15 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   buttonText: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
   },
   secondaryButton: {
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.light.secondary,
   },
   disabledButton: {
-    backgroundColor: colors.border,
+    backgroundColor: colors.light.border,
   },
   loadingContainer: {
     flex: 1,
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   approvedBadge: {
-    backgroundColor: colors.success,
+    backgroundColor: colors.light.success,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
@@ -130,38 +130,38 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   approvedText: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
   },
   warningText: {
     fontSize: typography.sizes.sm,
-    color: colors.warning,
+    color: colors.light.warning,
     marginTop: spacing.sm,
     fontStyle: 'italic',
   },
   rcaListItem: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
     borderLeftWidth: 4,
-    borderLeftColor: colors.primary,
+    borderLeftColor: colors.light.primary,
   },
   rcaIncident: {
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.xs,
   },
   rcaRootCause: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     marginBottom: spacing.xs,
   },
   rcaDate: {
     fontSize: typography.sizes.xs,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
   },
 });
 
@@ -315,10 +315,10 @@ export default function RootCauseAnalysisScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
         <Stack.Screen options={{ title: 'Root Cause Analysis', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
@@ -327,7 +327,7 @@ export default function RootCauseAnalysisScreen() {
   // If viewing list of RCAs
   if (!incidentId) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
         <Stack.Screen options={{ title: 'Root Cause Analysis', headerShown: true }} />
         
         <ScrollView
@@ -339,7 +339,7 @@ export default function RootCauseAnalysisScreen() {
 
           {rcaList.length === 0 ? (
             <View style={styles.card}>
-              <Text style={{ textAlign: 'center', color: colors.textSecondary }}>
+              <Text style={{ textAlign: 'center', color: colors.light.textSecondary }}>
                 No root cause analyses found
               </Text>
             </View>
@@ -357,7 +357,7 @@ export default function RootCauseAnalysisScreen() {
                   {rca.approved_at && ` • Approved: ${new Date(rca.approved_at).toLocaleDateString()}`}
                 </Text>
                 {rca.policy_gap_detected && (
-                  <Text style={[styles.rcaDate, { color: colors.warning, marginTop: spacing.xs }]}>
+                  <Text style={[styles.rcaDate, { color: colors.light.warning, marginTop: spacing.xs }]}>
                     ⚠️ Policy gap detected
                   </Text>
                 )}
@@ -371,7 +371,7 @@ export default function RootCauseAnalysisScreen() {
 
   // If creating/editing RCA for specific incident
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
       <Stack.Screen options={{ title: '5 Why Analysis', headerShown: true }} />
       
       <ScrollView
@@ -395,7 +395,7 @@ export default function RootCauseAnalysisScreen() {
             <TextInput
               style={styles.input}
               placeholder="What happened? (Required)"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.light.textSecondary}
               value={why1}
               onChangeText={setWhy1}
               multiline
@@ -408,7 +408,7 @@ export default function RootCauseAnalysisScreen() {
             <TextInput
               style={styles.input}
               placeholder="Why did that happen?"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.light.textSecondary}
               value={why2}
               onChangeText={setWhy2}
               multiline
@@ -421,7 +421,7 @@ export default function RootCauseAnalysisScreen() {
             <TextInput
               style={styles.input}
               placeholder="Why did that happen? (Required)"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.light.textSecondary}
               value={why3}
               onChangeText={setWhy3}
               multiline
@@ -434,7 +434,7 @@ export default function RootCauseAnalysisScreen() {
             <TextInput
               style={styles.input}
               placeholder="Why did that happen?"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.light.textSecondary}
               value={why4}
               onChangeText={setWhy4}
               multiline
@@ -447,7 +447,7 @@ export default function RootCauseAnalysisScreen() {
             <TextInput
               style={styles.input}
               placeholder="Why did that happen?"
-              placeholderTextColor={colors.textSecondary}
+              placeholderTextColor={colors.light.textSecondary}
               value={why5}
               onChangeText={setWhy5}
               multiline
@@ -459,7 +459,7 @@ export default function RootCauseAnalysisScreen() {
           <TextInput
             style={styles.input}
             placeholder="What is the fundamental root cause? (Required)"
-            placeholderTextColor={colors.textSecondary}
+            placeholderTextColor={colors.light.textSecondary}
             value={finalRootCause}
             onChangeText={setFinalRootCause}
             multiline
@@ -497,7 +497,7 @@ export default function RootCauseAnalysisScreen() {
               disabled={saving || !isFormValid()}
             >
               {saving ? (
-                <ActivityIndicator color={colors.white} />
+                <ActivityIndicator color="#FFFFFF" />
               ) : (
                 <Text style={styles.buttonText}>
                   {currentRca ? 'Update RCA' : 'Save RCA'}

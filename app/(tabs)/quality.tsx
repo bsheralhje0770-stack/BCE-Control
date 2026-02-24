@@ -18,6 +18,25 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+// Flat color aliases used in this file
+const flatColors = {
+  primary: colors.light.primary,
+  secondary: colors.light.secondary,
+  success: colors.light.success,
+  warning: colors.light.warning,
+  error: colors.light.error,
+  info: colors.light.secondary,
+  text: colors.light.text,
+  textSecondary: colors.light.textSecondary,
+  border: colors.light.border,
+  cardLight: colors.light.card,
+  cardDark: colors.dark.card,
+  textLight: colors.light.text,
+  textDark: colors.dark.text,
+  backgroundLight: colors.light.background,
+  backgroundDark: colors.dark.background,
+};
+
 interface QCAudit {
   audit_id: string;
   branch_id: string;
@@ -122,35 +141,35 @@ const QualityScreen = () => {
 
   const getGradeColor = (grade: string) => {
     const gradeColorMap = {
-      A: colors.success,
-      B: colors.info,
-      C: colors.warning,
-      D: colors.error,
+      A: flatColors.success,
+      B: flatColors.info,
+      C: flatColors.warning,
+      D: flatColors.error,
     };
-    return gradeColorMap[grade as keyof typeof gradeColorMap] || colors.text;
+    return gradeColorMap[grade as keyof typeof gradeColorMap] || flatColors.text;
   };
 
   const renderQCTrendCard = () => {
     const latestScore = trends.length > 0 ? trends[trends.length - 1].avg_score : 0;
     const previousScore = trends.length > 1 ? trends[trends.length - 2].avg_score : 0;
     const trendDirection = latestScore >= previousScore ? 'arrow-upward' : 'arrow-downward';
-    const trendColor = latestScore >= previousScore ? colors.success : colors.error;
+    const trendColor = latestScore >= previousScore ? flatColors.success : flatColors.error;
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? flatColors.cardDark : flatColors.cardLight }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.cardTitle, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
             QC Score Trend
           </Text>
           <IconSymbol
             ios_icon_name="chart.line.uptrend.xyaxis"
             android_material_icon_name="trending-up"
             size={24}
-            color={colors.primary}
+            color={flatColors.primary}
           />
         </View>
         <View style={styles.trendContainer}>
-          <Text style={[styles.trendScore, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.trendScore, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
             {latestScore.toFixed(1)}
           </Text>
           <View style={styles.trendIndicator}>
@@ -175,7 +194,7 @@ const QualityScreen = () => {
                   styles.chartBar,
                   {
                     height: `${heightPercent}%`,
-                    backgroundColor: colors.primary,
+                    backgroundColor: flatColors.primary,
                     opacity: 0.3 + (index / trends.length) * 0.7,
                   },
                 ]}
@@ -189,13 +208,13 @@ const QualityScreen = () => {
 
   const renderRecentAuditsCard = () => {
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? flatColors.cardDark : flatColors.cardLight }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.cardTitle, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
             Recent Audits
           </Text>
           <TouchableOpacity onPress={() => console.log('View all audits')}>
-            <Text style={[styles.viewAllText, { color: colors.primary }]}>View All</Text>
+            <Text style={[styles.viewAllText, { color: flatColors.primary }]}>View All</Text>
           </TouchableOpacity>
         </View>
         {audits.slice(0, 3).map((audit) => {
@@ -213,16 +232,16 @@ const QualityScreen = () => {
                   <Text style={styles.gradeText}>{audit.grade}</Text>
                 </View>
                 <View style={styles.auditInfo}>
-                  <Text style={[styles.auditType, { color: isDark ? colors.textDark : colors.textLight }]}>
+                  <Text style={[styles.auditType, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
                     {audit.audit_type}
                   </Text>
-                  <Text style={[styles.auditDate, { color: colors.textSecondary }]}>
+                  <Text style={[styles.auditDate, { color: flatColors.textSecondary }]}>
                     {audit.date}
                   </Text>
                 </View>
               </View>
               <View style={styles.auditRight}>
-                <Text style={[styles.auditScore, { color: isDark ? colors.textDark : colors.textLight }]}>
+                <Text style={[styles.auditScore, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
                   {scoreText}
                 </Text>
                 {audit.critical_violation && (
@@ -230,7 +249,7 @@ const QualityScreen = () => {
                     ios_icon_name="exclamationmark.triangle.fill"
                     android_material_icon_name="warning"
                     size={20}
-                    color={colors.error}
+                    color={flatColors.error}
                   />
                 )}
               </View>
@@ -247,8 +266,8 @@ const QualityScreen = () => {
     const criticalAlertsText = criticalAlerts.toString();
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? flatColors.cardDark : flatColors.cardLight }]}>
+        <Text style={[styles.cardTitle, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
           Quality Overview
         </Text>
         <View style={styles.statsGrid}>
@@ -257,12 +276,12 @@ const QualityScreen = () => {
               ios_icon_name="checkmark.circle.fill"
               android_material_icon_name="check-circle"
               size={32}
-              color={colors.success}
+              color={flatColors.success}
             />
-            <Text style={[styles.statValue, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <Text style={[styles.statValue, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
               {complianceRateText}
             </Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: flatColors.textSecondary }]}>
               Compliance Rate
             </Text>
           </View>
@@ -271,12 +290,12 @@ const QualityScreen = () => {
               ios_icon_name="exclamationmark.circle.fill"
               android_material_icon_name="error"
               size={32}
-              color={colors.warning}
+              color={flatColors.warning}
             />
-            <Text style={[styles.statValue, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <Text style={[styles.statValue, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
               {openIncidentsText}
             </Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: flatColors.textSecondary }]}>
               Open Incidents
             </Text>
           </View>
@@ -285,12 +304,12 @@ const QualityScreen = () => {
               ios_icon_name="bell.badge.fill"
               android_material_icon_name="notification-important"
               size={32}
-              color={colors.error}
+              color={flatColors.error}
             />
-            <Text style={[styles.statValue, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <Text style={[styles.statValue, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
               {criticalAlertsText}
             </Text>
-            <Text style={[styles.statLabel, { color: colors.textSecondary }]}>
+            <Text style={[styles.statLabel, { color: flatColors.textSecondary }]}>
               Critical Alerts
             </Text>
           </View>
@@ -305,16 +324,16 @@ const QualityScreen = () => {
     }
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? flatColors.cardDark : flatColors.cardLight }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.cardTitle, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
             Repeated Violations
           </Text>
           <IconSymbol
             ios_icon_name="exclamationmark.triangle.fill"
             android_material_icon_name="warning"
             size={24}
-            color={colors.error}
+            color={flatColors.error}
           />
         </View>
         {violations.map((violation, index) => {
@@ -323,14 +342,14 @@ const QualityScreen = () => {
           return (
             <View key={index} style={styles.violationItem}>
               <View style={styles.violationLeft}>
-                <Text style={[styles.violationBranch, { color: isDark ? colors.textDark : colors.textLight }]}>
+                <Text style={[styles.violationBranch, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
                   Branch {violation.branch_id}
                 </Text>
-                <Text style={[styles.violationDate, { color: colors.textSecondary }]}>
+                <Text style={[styles.violationDate, { color: flatColors.textSecondary }]}>
                   Last: {violation.last_violation_date}
                 </Text>
               </View>
-              <View style={[styles.violationBadge, { backgroundColor: colors.error }]}>
+              <View style={[styles.violationBadge, { backgroundColor: flatColors.error }]}>
                 <Text style={styles.violationCount}>{violationCountText}</Text>
               </View>
             </View>
@@ -342,13 +361,13 @@ const QualityScreen = () => {
 
   const renderQuickActions = () => {
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? flatColors.cardDark : flatColors.cardLight }]}>
+        <Text style={[styles.cardTitle, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
           Quick Actions
         </Text>
         <View style={styles.actionsGrid}>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.primary }]}
+            style={[styles.actionButton, { backgroundColor: flatColors.primary }]}
             onPress={() => console.log('Create new audit')}
           >
             <IconSymbol
@@ -360,7 +379,7 @@ const QualityScreen = () => {
             <Text style={styles.actionText}>New Audit</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.info }]}
+            style={[styles.actionButton, { backgroundColor: flatColors.info }]}
             onPress={() => router.push('/compliance' as any)}
           >
             <IconSymbol
@@ -372,7 +391,7 @@ const QualityScreen = () => {
             <Text style={styles.actionText}>Compliance</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.actionButton, { backgroundColor: colors.warning }]}
+            style={[styles.actionButton, { backgroundColor: flatColors.warning }]}
             onPress={() => router.push('/incidents' as any)}
           >
             <IconSymbol
@@ -390,23 +409,23 @@ const QualityScreen = () => {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
-        <ActivityIndicator size="large" color={colors.primary} />
+      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? flatColors.backgroundDark : flatColors.backgroundLight }]}>
+        <ActivityIndicator size="large" color={flatColors.primary} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? flatColors.backgroundDark : flatColors.backgroundLight }]}>
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={flatColors.primary} />
         }
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.title, { color: isDark ? flatColors.textDark : flatColors.textLight }]}>
             Quality Control
           </Text>
         </View>
@@ -500,7 +519,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
   },
   auditLeft: {
     flexDirection: 'row',
@@ -562,7 +581,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
   },
   violationLeft: {
     gap: spacing.xs,

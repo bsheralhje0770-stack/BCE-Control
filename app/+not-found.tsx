@@ -1,26 +1,19 @@
 
 import { Link, Stack } from 'expo-router';
-import { View, Text, StyleSheet, useColorScheme } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { colors, spacing, typography } from '@/styles/commonStyles';
-import { IconSymbol } from '@/components/IconSymbol';
 
 export default function NotFoundScreen() {
-  const colorScheme = useColorScheme();
-  const theme = colorScheme === 'dark' ? colors.dark : colors.light;
-
   return (
     <>
-      <Stack.Screen options={{ title: 'Oops!' }} />
-      <View style={[styles.container, { backgroundColor: theme.background }]}>
-        <IconSymbol
-          ios_icon_name="exclamationmark.triangle"
-          android_material_icon_name="error"
-          size={64}
-          color={theme.textSecondary}
-        />
-        <Text style={[styles.title, { color: theme.text }]}>This screen doesn't exist.</Text>
-        <Link href="/" style={styles.link}>
-          <Text style={[styles.linkText, { color: theme.primary }]}>Go to home screen!</Text>
+      <Stack.Screen options={{ title: 'Oops! Not Found' }} />
+      <View style={styles.container}>
+        <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
+        <Text style={styles.subtitle}>
+          The page you&apos;re looking for could not be found.
+        </Text>
+        <Link href="/dashboard" style={styles.link}>
+          <Text style={styles.linkText}>Go to Dashboard</Text>
         </Link>
       </View>
     </>
@@ -32,19 +25,31 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
+    padding: spacing.xl,
+    backgroundColor: colors.background,
   },
   title: {
-    ...typography.h2,
-    marginTop: spacing.lg,
+    fontSize: typography.sizes.xxl,
+    fontWeight: typography.weights.bold as any,
+    color: colors.text,
     marginBottom: spacing.md,
+    textAlign: 'center',
+  },
+  subtitle: {
+    fontSize: typography.sizes.md,
+    color: colors.textSecondary,
+    marginBottom: spacing.xl,
+    textAlign: 'center',
   },
   link: {
-    marginTop: spacing.md,
     paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xl,
+    backgroundColor: colors.primary,
+    borderRadius: 8,
   },
   linkText: {
-    ...typography.body,
-    fontWeight: '600',
+    fontSize: typography.sizes.md,
+    fontWeight: typography.weights.semibold as any,
+    color: '#FFFFFF',
   },
 });

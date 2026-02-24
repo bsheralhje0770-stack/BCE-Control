@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     width: 24,
     height: 24,
     borderRadius: 12,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.light.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: spacing.sm,
@@ -267,7 +267,7 @@ export default function ApprovalWorkflowsScreen() {
       <SafeAreaView style={[styles.container, { backgroundColor }]}>
         <Stack.Screen options={{ title: 'Approval Workflows', headerShown: true }} />
         <View style={styles.loader}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
@@ -298,7 +298,7 @@ export default function ApprovalWorkflowsScreen() {
         </View>
 
         <TouchableOpacity
-          style={[styles.createButton, { backgroundColor: colors.primary }]}
+          style={[styles.createButton, { backgroundColor: colors.light.primary }]}
           onPress={handleCreateDefaults}
         >
           <IconSymbol
@@ -340,7 +340,7 @@ export default function ApprovalWorkflowsScreen() {
                     <Switch
                       value={workflow.enabled}
                       onValueChange={(value) => handleToggleWorkflow(workflow.wf_id, value)}
-                      trackColor={{ false: '#767577', true: colors.primary }}
+                      trackColor={{ false: '#767577', true: colors.light.primary }}
                       thumbColor="#fff"
                     />
                   </View>

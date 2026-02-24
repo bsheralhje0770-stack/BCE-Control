@@ -4,6 +4,23 @@ import { useAuth } from '@/contexts/AuthContext';
 import { authenticatedGet } from '@/utils/api';
 import { colors, spacing, borderRadius, typography } from '@/styles/commonStyles';
 import { useRouter, Stack } from 'expo-router';
+
+// Flat color aliases
+const C = {
+  success: colors.light.success,
+  error: colors.light.error,
+  warning: colors.light.warning,
+  primary: colors.light.primary,
+  text: colors.light.text,
+  textSecondary: colors.light.textSecondary,
+  border: colors.light.border,
+  cardLight: colors.light.card,
+  cardDark: colors.dark.card,
+  textLight: colors.light.text,
+  textDark: colors.dark.text,
+  backgroundLight: colors.light.background,
+  backgroundDark: colors.dark.background,
+};
 import {
   View,
   Text,
@@ -84,11 +101,11 @@ const ComplianceScreen = () => {
 
   const getStatusColor = (status: string) => {
     const statusColorMap = {
-      Compliant: colors.success,
-      'Non-Compliant': colors.error,
-      Pending: colors.warning,
+      Compliant: C.success,
+      'Non-Compliant': C.error,
+      Pending: C.warning,
     };
-    return statusColorMap[status as keyof typeof statusColorMap] || colors.textSecondary;
+    return statusColorMap[status as keyof typeof statusColorMap] || C.textSecondary;
   };
 
   const getTypeIcon = (type: string) => {
@@ -108,26 +125,26 @@ const ComplianceScreen = () => {
     const totalText = complianceRate.total.toString();
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-        <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+      <View style={[styles.card, { backgroundColor: isDark ? C.cardDark : C.cardLight }]}>
+        <Text style={[styles.cardTitle, { color: isDark ? C.textDark : C.textLight }]}>
           Compliance Rate
         </Text>
         <View style={styles.rateContainer}>
-          <Text style={[styles.rateValue, { color: colors.success }]}>
+          <Text style={[styles.rateValue, { color: C.success }]}>
             {rateText}
           </Text>
           <View style={styles.rateBreakdown}>
             <View style={styles.rateItem}>
-              <Text style={[styles.rateLabel, { color: colors.textSecondary }]}>Compliant</Text>
-              <Text style={[styles.rateNumber, { color: colors.success }]}>{compliantText}</Text>
+              <Text style={[styles.rateLabel, { color: C.textSecondary }]}>Compliant</Text>
+              <Text style={[styles.rateNumber, { color: C.success }]}>{compliantText}</Text>
             </View>
             <View style={styles.rateItem}>
-              <Text style={[styles.rateLabel, { color: colors.textSecondary }]}>Non-Compliant</Text>
-              <Text style={[styles.rateNumber, { color: colors.error }]}>{nonCompliantText}</Text>
+              <Text style={[styles.rateLabel, { color: C.textSecondary }]}>Non-Compliant</Text>
+              <Text style={[styles.rateNumber, { color: C.error }]}>{nonCompliantText}</Text>
             </View>
             <View style={styles.rateItem}>
-              <Text style={[styles.rateLabel, { color: colors.textSecondary }]}>Total</Text>
-              <Text style={[styles.rateNumber, { color: isDark ? colors.textDark : colors.textLight }]}>{totalText}</Text>
+              <Text style={[styles.rateLabel, { color: C.textSecondary }]}>Total</Text>
+              <Text style={[styles.rateNumber, { color: isDark ? C.textDark : C.textLight }]}>{totalText}</Text>
             </View>
           </View>
         </View>
@@ -146,7 +163,7 @@ const ComplianceScreen = () => {
       }
 
       return (
-        <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+        <View style={[styles.card, { backgroundColor: isDark ? C.cardDark : C.cardLight }]}>
           <View style={styles.sectionHeader}>
             <IconSymbol
               ios_icon_name="checkmark.circle.fill"
@@ -154,7 +171,7 @@ const ComplianceScreen = () => {
               size={24}
               color={iconColor}
             />
-            <Text style={[styles.sectionTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+            <Text style={[styles.sectionTitle, { color: isDark ? C.textDark : C.textLight }]}>
               {title}
             </Text>
           </View>
@@ -176,17 +193,17 @@ const ComplianceScreen = () => {
                     color={statusColor}
                   />
                   <View style={styles.itemInfo}>
-                    <Text style={[styles.itemType, { color: isDark ? colors.textDark : colors.textLight }]}>
+                    <Text style={[styles.itemType, { color: isDark ? C.textDark : C.textLight }]}>
                       {item.type}
                     </Text>
-                    <Text style={[styles.itemDueDate, { color: colors.textSecondary }]}>
+                    <Text style={[styles.itemDueDate, { color: C.textSecondary }]}>
                       Due: {item.due_date}
                     </Text>
                   </View>
                 </View>
                 <View style={styles.itemRight}>
                   {item.required && (
-                    <View style={[styles.requiredBadge, { backgroundColor: colors.error }]}>
+                    <View style={[styles.requiredBadge, { backgroundColor: C.error }]}>
                       <Text style={styles.requiredText}>Required</Text>
                     </View>
                   )}
@@ -203,30 +220,30 @@ const ComplianceScreen = () => {
 
     return (
       <>
-        {renderSection('Overdue', overdueItems, 'error', colors.error)}
-        {renderSection('Pending', pendingItems, 'schedule', colors.warning)}
-        {renderSection('Compliant', compliantItems, 'check-circle', colors.success)}
+        {renderSection('Overdue', overdueItems, 'error', C.error)}
+        {renderSection('Pending', pendingItems, 'schedule', C.warning)}
+        {renderSection('Compliant', compliantItems, 'check-circle', C.success)}
       </>
     );
   };
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? C.backgroundDark : C.backgroundLight }]}>
         <Stack.Screen options={{ title: 'Compliance Tracker', headerShown: true }} />
-        <ActivityIndicator size="large" color={colors.primary} />
+        <ActivityIndicator size="large" color={C.primary} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? C.backgroundDark : C.backgroundLight }]}>
       <Stack.Screen options={{ title: 'Compliance Tracker', headerShown: true }} />
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={colors.primary} />
+          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={C.primary} />
         }
       >
         {renderComplianceRateCard()}
@@ -302,7 +319,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
   },
   itemLeft: {
     flexDirection: 'row',

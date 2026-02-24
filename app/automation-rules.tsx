@@ -21,6 +21,16 @@ import { IconSymbol } from '@/components/IconSymbol';
 import { Stack, useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+// Theme helper
+const getTheme = (isDark: boolean) => ({
+  cardBg: isDark ? colors.dark.card : colors.light.card,
+  text: isDark ? colors.dark.text : colors.light.text,
+  textSecondary: isDark ? colors.dark.textSecondary : colors.light.textSecondary,
+  background: isDark ? colors.dark.background : colors.light.background,
+  primary: colors.light.primary,
+  border: isDark ? colors.dark.border : colors.light.border,
+});
+
 interface AutomationRule {
   rule_id: string;
   name: string;
@@ -119,14 +129,15 @@ export default function AutomationRulesScreen() {
   };
 
   const renderRulesList = () => {
+    const theme = getTheme(isDark);
     if (rules.length === 0) {
       return (
-        <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
-          <Text style={[styles.emptyText, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+        <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
+          <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
             No automation rules found
           </Text>
           <TouchableOpacity
-            style={[styles.createButton, { backgroundColor: colors.primary }]}
+            style={[styles.createButton, { backgroundColor: theme.primary }]}
             onPress={handleCreateDefaultRules}
           >
             <Text style={styles.createButtonText}>Create Default Rules</Text>
@@ -136,9 +147,9 @@ export default function AutomationRulesScreen() {
     }
 
     return (
-      <View style={[styles.card, { backgroundColor: isDark ? colors.cardDark : colors.cardLight }]}>
+      <View style={[styles.card, { backgroundColor: theme.cardBg }]}>
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.cardTitle, { color: theme.text }]}>
             Automation Rules
           </Text>
           <TouchableOpacity onPress={() => setShowAddModal(true)}>
@@ -146,7 +157,7 @@ export default function AutomationRulesScreen() {
               ios_icon_name="plus.circle.fill"
               android_material_icon_name="add-circle"
               size={28}
-              color={colors.primary}
+              color={theme.primary}
             />
           </TouchableOpacity>
         </View>
@@ -168,43 +179,43 @@ export default function AutomationRulesScreen() {
                   />
                 </View>
                 <View style={styles.ruleContent}>
-                  <Text style={[styles.ruleName, { color: isDark ? colors.textDark : colors.textLight }]}>
+                  <Text style={[styles.ruleName, { color: theme.text }]}>
                     {rule.name}
                   </Text>
                   <View style={styles.ruleMeta}>
                     <View style={[styles.severityBadge, { backgroundColor: severityColor }]}>
                       <Text style={styles.severityText}>{rule.severity}</Text>
                     </View>
-                    <Text style={[styles.triggerText, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                    <Text style={[styles.triggerText, { color: theme.textSecondary }]}>
                       {rule.trigger_event.replace(/_/g, ' ')}
                     </Text>
                   </View>
-                  <Text style={[styles.ruleDate, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+                  <Text style={[styles.ruleDate, { color: theme.textSecondary }]}>
                     Created: {dateText}
                   </Text>
                 </View>
                 <Switch
                   value={rule.enabled}
                   onValueChange={(value) => handleToggleRule(rule.rule_id, value)}
-                  trackColor={{ false: colors.border, true: colors.primary }}
+                  trackColor={{ false: theme.border, true: theme.primary }}
                 />
               </View>
               
               <View style={styles.ruleActions}>
                 <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}
+                  style={[styles.actionButton, { backgroundColor: theme.background }]}
                   onPress={() => console.log('Edit rule:', rule.rule_id)}
                 >
                   <IconSymbol
                     ios_icon_name="pencil"
                     android_material_icon_name="edit"
                     size={18}
-                    color={colors.primary}
+                    color={theme.primary}
                   />
-                  <Text style={[styles.actionButtonText, { color: colors.primary }]}>Edit</Text>
+                  <Text style={[styles.actionButtonText, { color: theme.primary }]}>Edit</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
-                  style={[styles.actionButton, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}
+                  style={[styles.actionButton, { backgroundColor: theme.background }]}
                   onPress={() => handleDeleteRule(rule.rule_id)}
                 >
                   <IconSymbol
@@ -224,28 +235,31 @@ export default function AutomationRulesScreen() {
   };
 
   if (loading) {
+    const theme = getTheme(isDark);
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
         <Stack.Screen options={{ title: 'Automation Rules', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={theme.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
+  const theme = getTheme(isDark);
+
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: isDark ? colors.backgroundDark : colors.backgroundLight }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
       <Stack.Screen options={{ title: 'Automation Rules', headerShown: true }} />
       <ScrollView
         style={styles.scrollView}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} />}
       >
         <View style={styles.header}>
-          <Text style={[styles.title, { color: isDark ? colors.textDark : colors.textLight }]}>
+          <Text style={[styles.title, { color: theme.text }]}>
             Automation Rules
           </Text>
-          <Text style={[styles.subtitle, { color: isDark ? colors.textSecondaryDark : colors.textSecondaryLight }]}>
+          <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
             Configure IF/THEN rules for automated actions
           </Text>
         </View>
@@ -296,7 +310,7 @@ const styles = StyleSheet.create({
   },
   ruleItem: {
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
     paddingVertical: spacing.md,
   },
   ruleHeader: {
@@ -308,7 +322,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.border,
+    backgroundColor: colors.light.border,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: spacing.sm,

@@ -267,7 +267,7 @@ export default function EvidenceRequirementsScreen() {
       <SafeAreaView style={[styles.container, { backgroundColor }]}>
         <Stack.Screen options={{ title: 'Evidence Requirements', headerShown: true }} />
         <View style={styles.loader}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
@@ -298,7 +298,7 @@ export default function EvidenceRequirementsScreen() {
         </View>
 
         <TouchableOpacity
-          style={[styles.createButton, { backgroundColor: colors.primary }]}
+          style={[styles.createButton, { backgroundColor: colors.light.primary }]}
           onPress={() => setShowCreateModal(true)}
         >
           <IconSymbol
@@ -360,7 +360,7 @@ export default function EvidenceRequirementsScreen() {
                   <Switch
                     value={requirement.required}
                     onValueChange={(value) => handleToggleRequired(requirement.er_id, value)}
-                    trackColor={{ false: '#767577', true: colors.primary }}
+                    trackColor={{ false: '#767577', true: colors.light.primary }}
                     thumbColor="#fff"
                   />
                 </View>
@@ -474,7 +474,7 @@ export default function EvidenceRequirementsScreen() {
                 <Text style={[styles.buttonText, { color: '#fff' }]}>Cancel</Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={[styles.button, { backgroundColor: colors.primary }]}
+                style={[styles.button, { backgroundColor: colors.light.primary }]}
                 onPress={handleCreateRequirement}
               >
                 <Text style={[styles.buttonText, { color: '#fff' }]}>Create</Text>

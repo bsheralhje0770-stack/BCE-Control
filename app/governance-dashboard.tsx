@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     paddingBottom: 100,
   },
   card: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.light.card,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -135,7 +135,7 @@ const styles = StyleSheet.create({
   cardTitle: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: colors.light.text,
   },
   row: {
     flexDirection: 'row',
@@ -143,16 +143,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.light.border,
   },
   label: {
     fontSize: typography.sizes.md,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
   },
   value: {
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
-    color: colors.text,
+    color: colors.light.text,
   },
   scoreCircle: {
     width: 120,
@@ -166,15 +166,15 @@ const styles = StyleSheet.create({
   scoreText: {
     fontSize: 36,
     fontWeight: typography.weights.bold,
-    color: colors.white,
+    color: '#FFFFFF',
   },
   gradeText: {
     fontSize: typography.sizes.md,
-    color: colors.white,
+    color: '#FFFFFF',
     marginTop: spacing.xs,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: colors.light.primary,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: borderRadius.md,
@@ -182,15 +182,15 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   buttonText: {
-    color: colors.white,
+    color: '#FFFFFF',
     fontSize: typography.sizes.md,
     fontWeight: typography.weights.semibold,
   },
   secondaryButton: {
-    backgroundColor: colors.secondary,
+    backgroundColor: colors.light.secondary,
   },
   dangerButton: {
-    backgroundColor: colors.error,
+    backgroundColor: colors.light.error,
   },
   loadingContainer: {
     flex: 1,
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: typography.sizes.md,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     textAlign: 'center',
     marginVertical: spacing.lg,
   },
@@ -210,7 +210,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalContent: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.light.card,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
     width: Dimensions.get('window').width - 40,
@@ -219,21 +219,21 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: typography.sizes.xl,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.md,
   },
   input: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.light.border,
   },
   insightCard: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
@@ -248,16 +248,16 @@ const styles = StyleSheet.create({
   insightType: {
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
-    color: colors.text,
+    color: colors.light.text,
   },
   insightDescription: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     marginBottom: spacing.xs,
   },
   insightAction: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: colors.light.textSecondary,
     fontStyle: 'italic',
   },
   badge: {
@@ -269,28 +269,28 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
-    color: colors.white,
+    color: '#FFFFFF',
   },
   copilotInput: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     minHeight: 80,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.light.border,
     marginBottom: spacing.md,
   },
   copilotResponse: {
-    backgroundColor: colors.background,
+    backgroundColor: colors.light.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     marginTop: spacing.md,
   },
   copilotResponseText: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: colors.light.text,
     lineHeight: 22,
   },
 });
@@ -496,31 +496,31 @@ export default function GovernanceDashboardScreen() {
 
   const getGradeColor = (grade: string) => {
     const gradeValue = grade.toUpperCase();
-    if (gradeValue === 'A') return colors.success;
-    if (gradeValue === 'B') return colors.info;
-    if (gradeValue === 'C') return colors.warning;
-    return colors.error;
+    if (gradeValue === 'A') return colors.light.success;
+    if (gradeValue === 'B') return colors.light.secondary;
+    if (gradeValue === 'C') return colors.light.warning;
+    return colors.light.error;
   };
 
   const getRiskStatusColor = (status: string) => {
     const statusValue = status.toLowerCase();
-    if (statusValue === 'low') return colors.success;
-    if (statusValue === 'medium') return colors.warning;
-    return colors.error;
+    if (statusValue === 'low') return colors.light.success;
+    if (statusValue === 'medium') return colors.light.warning;
+    return colors.light.error;
   };
 
   const getImpactColor = (impact: string) => {
     const impactValue = impact.toLowerCase();
-    if (impactValue === 'low') return colors.success;
-    if (impactValue === 'medium') return colors.warning;
-    return colors.error;
+    if (impactValue === 'low') return colors.light.success;
+    if (impactValue === 'medium') return colors.light.warning;
+    return colors.light.error;
   };
 
   const getPriorityColor = (priority: string) => {
     const priorityValue = priority.toLowerCase();
-    if (priorityValue === 'low') return colors.success;
-    if (priorityValue === 'medium') return colors.warning;
-    return colors.error;
+    if (priorityValue === 'low') return colors.light.success;
+    if (priorityValue === 'medium') return colors.light.warning;
+    return colors.light.error;
   };
 
   const renderGovernanceScoreCard = () => {
@@ -534,7 +534,7 @@ export default function GovernanceDashboardScreen() {
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>Governance Score</Text>
           <TouchableOpacity onPress={() => router.push('/governance')}>
-            <IconSymbol ios_icon_name="chevron.right" android_material_icon_name="chevron-right" size={24} color={colors.primary} />
+            <IconSymbol ios_icon_name="chevron.right" android_material_icon_name="chevron-right" size={24} color={colors.light.primary} />
           </TouchableOpacity>
         </View>
 
@@ -607,7 +607,7 @@ export default function GovernanceDashboardScreen() {
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>Pattern Insights</Text>
           <TouchableOpacity onPress={handleScanPatterns}>
-            <IconSymbol ios_icon_name="arrow.clockwise" android_material_icon_name="refresh" size={24} color={colors.primary} />
+            <IconSymbol ios_icon_name="arrow.clockwise" android_material_icon_name="refresh" size={24} color={colors.light.primary} />
           </TouchableOpacity>
         </View>
 
@@ -684,7 +684,7 @@ export default function GovernanceDashboardScreen() {
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>AI Risk Forecast</Text>
           <TouchableOpacity onPress={handleGenerateRiskPredictions}>
-            <IconSymbol ios_icon_name="wand.and.stars" android_material_icon_name="auto-awesome" size={24} color={colors.primary} />
+            <IconSymbol ios_icon_name="wand.and.stars" android_material_icon_name="auto-awesome" size={24} color={colors.light.primary} />
           </TouchableOpacity>
         </View>
 
@@ -719,7 +719,7 @@ export default function GovernanceDashboardScreen() {
       <View style={styles.card}>
         <View style={styles.cardHeader}>
           <Text style={styles.cardTitle}>BCE Copilot</Text>
-          <IconSymbol ios_icon_name="sparkles" android_material_icon_name="auto-awesome" size={24} color={colors.primary} />
+          <IconSymbol ios_icon_name="sparkles" android_material_icon_name="auto-awesome" size={24} color={colors.light.primary} />
         </View>
 
         <Text style={[styles.label, { marginBottom: spacing.sm }]}>Ask me anything about your operations:</Text>
@@ -727,7 +727,7 @@ export default function GovernanceDashboardScreen() {
         <TextInput
           style={styles.copilotInput}
           placeholder="e.g., Why did FoodCost increase this week?"
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={colors.light.textSecondary}
           value={copilotQuestion}
           onChangeText={setCopilotQuestion}
           multiline
@@ -739,7 +739,7 @@ export default function GovernanceDashboardScreen() {
           disabled={copilotLoading || !copilotQuestion.trim()}
         >
           {copilotLoading ? (
-            <ActivityIndicator color={colors.white} />
+            <ActivityIndicator color="#FFFFFF" />
           ) : (
             <Text style={styles.buttonText}>Ask Copilot</Text>
           )}
@@ -763,17 +763,17 @@ export default function GovernanceDashboardScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
         <Stack.Screen options={{ title: 'Governance Dashboard', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={colors.light.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.light.background }]}>
       <Stack.Screen options={{ title: 'Governance Dashboard', headerShown: true }} />
       
       <ScrollView

@@ -13,6 +13,23 @@ import {
   RefreshControl,
   Modal,
 } from 'react-native';
+
+// Flat color aliases for this file
+const C = {
+  primary: colors.light.primary,
+  secondary: colors.light.secondary,
+  success: colors.light.success,
+  warning: colors.light.warning,
+  error: colors.light.error,
+  info: colors.light.secondary,
+  text: colors.light.text,
+  textSecondary: colors.light.textSecondary,
+  background: colors.light.background,
+  card: colors.light.card,
+  surface: colors.light.card,
+  border: colors.light.border,
+  white: '#FFFFFF',
+};
 import { useLanguage } from '@/contexts/LanguageContext';
 import { IconSymbol } from '@/components/IconSymbol';
 import { useRouter, Stack } from 'expo-router';
@@ -59,23 +76,23 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: borderRadius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: C.surface,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: C.border,
   },
   filterButtonActive: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
+    backgroundColor: C.primary,
+    borderColor: C.primary,
   },
   filterButtonText: {
     fontSize: typography.sizes.sm,
-    color: colors.text,
+    color: C.text,
   },
   filterButtonTextActive: {
-    color: colors.white,
+    color: C.white,
   },
   incidentCard: {
-    backgroundColor: colors.surface,
+    backgroundColor: C.surface,
     borderRadius: borderRadius.lg,
     padding: spacing.md,
     marginBottom: spacing.md,
@@ -90,16 +107,16 @@ const styles = StyleSheet.create({
   incidentCategory: {
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
-    color: colors.text,
+    color: C.text,
   },
   incidentDescription: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: C.text,
     marginBottom: spacing.sm,
   },
   incidentMeta: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: C.textSecondary,
     marginBottom: spacing.xs,
   },
   badge: {
@@ -111,7 +128,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: typography.sizes.xs,
     fontWeight: typography.weights.semibold,
-    color: colors.white,
+    color: C.white,
   },
   loadingContainer: {
     flex: 1,
@@ -120,34 +137,34 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     fontSize: typography.sizes.md,
-    color: colors.textSecondary,
+    color: C.textSecondary,
     textAlign: 'center',
     marginTop: spacing.xl,
   },
   sectionTitle: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: C.text,
     marginTop: spacing.lg,
     marginBottom: spacing.md,
   },
   capaCard: {
-    backgroundColor: colors.background,
+    backgroundColor: C.background,
     borderRadius: borderRadius.md,
     padding: spacing.md,
     marginBottom: spacing.sm,
   },
   capaDescription: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: C.text,
     marginBottom: spacing.xs,
   },
   capaAssigned: {
     fontSize: typography.sizes.sm,
-    color: colors.textSecondary,
+    color: C.textSecondary,
   },
   button: {
-    backgroundColor: colors.primary,
+    backgroundColor: C.primary,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderRadius: borderRadius.md,
@@ -155,12 +172,12 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   buttonText: {
-    color: colors.white,
+    color: C.white,
     fontSize: typography.sizes.sm,
     fontWeight: typography.weights.semibold,
   },
   warningBadge: {
-    backgroundColor: colors.warning,
+    backgroundColor: C.warning,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
@@ -169,7 +186,7 @@ const styles = StyleSheet.create({
   },
   warningText: {
     fontSize: typography.sizes.xs,
-    color: colors.white,
+    color: C.white,
     fontWeight: typography.weights.semibold,
   },
   modalContainer: {
@@ -179,7 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.5)',
   },
   modalContent: {
-    backgroundColor: colors.surface,
+    backgroundColor: C.surface,
     borderRadius: borderRadius.lg,
     padding: spacing.lg,
     width: '80%',
@@ -187,12 +204,12 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontSize: typography.sizes.lg,
     fontWeight: typography.weights.bold,
-    color: colors.text,
+    color: C.text,
     marginBottom: spacing.md,
   },
   modalText: {
     fontSize: typography.sizes.md,
-    color: colors.text,
+    color: C.text,
     marginBottom: spacing.md,
     lineHeight: 22,
   },
@@ -207,10 +224,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   modalButtonPrimary: {
-    backgroundColor: colors.primary,
+    backgroundColor: C.primary,
   },
   modalButtonSecondary: {
-    backgroundColor: colors.border,
+    backgroundColor: C.border,
   },
 });
 
@@ -293,18 +310,18 @@ export default function IncidentsScreen() {
 
   const getSeverityColor = (severity: string) => {
     const severityValue = severity.toLowerCase();
-    if (severityValue === 'low') return colors.success;
-    if (severityValue === 'medium') return colors.warning;
-    if (severityValue === 'high') return colors.error;
-    return colors.error;
+    if (severityValue === 'low') return C.success;
+    if (severityValue === 'medium') return C.warning;
+    if (severityValue === 'high') return C.error;
+    return C.error;
   };
 
   const getStatusColor = (status: string) => {
     const statusValue = status.toLowerCase();
-    if (statusValue === 'open') return colors.error;
-    if (statusValue === 'in progress') return colors.warning;
-    if (statusValue === 'resolved') return colors.info;
-    return colors.success;
+    if (statusValue === 'open') return C.error;
+    if (statusValue === 'in progress') return C.warning;
+    if (statusValue === 'resolved') return C.info;
+    return C.success;
   };
 
   const getCategoryIcon = (category: string) => {
@@ -366,7 +383,7 @@ export default function IncidentsScreen() {
                   ios_icon_name="exclamationmark.triangle" 
                   android_material_icon_name={categoryIcon} 
                   size={16} 
-                  color={colors.text} 
+                  color={C.text} 
                 />
                 <Text style={[styles.incidentCategory, { marginLeft: spacing.xs }]}>
                   {incident.category}
@@ -415,7 +432,7 @@ export default function IncidentsScreen() {
 
             {canClose && (
               <TouchableOpacity
-                style={[styles.button, { flex: 1, backgroundColor: colors.success }]}
+                style={[styles.button, { flex: 1, backgroundColor: C.success }]}
                 onPress={() => handleCloseIncident(incident)}
               >
                 <Text style={styles.buttonText}>Close</Text>
@@ -457,17 +474,17 @@ export default function IncidentsScreen() {
 
   if (loading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <SafeAreaView style={[styles.container, { backgroundColor: C.background }]}>
         <Stack.Screen options={{ title: 'Incidents', headerShown: true }} />
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
+          <ActivityIndicator size="large" color={C.primary} />
         </View>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: C.background }]}>
       <Stack.Screen options={{ title: 'Incidents', headerShown: true }} />
       
       <ScrollView
@@ -513,7 +530,7 @@ export default function IncidentsScreen() {
                 style={[styles.modalButton, styles.modalButtonSecondary]}
                 onPress={() => setShowCloseWarning(false)}
               >
-                <Text style={[styles.buttonText, { color: colors.text }]}>Cancel</Text>
+                <Text style={[styles.buttonText, { color: C.text }]}>Cancel</Text>
               </TouchableOpacity>
             </View>
           </View>
